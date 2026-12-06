@@ -196,6 +196,30 @@
   stroke-linejoin: round;
 }
 
+@media (min-width: 960px) {
+  .testimonial {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: clamp(24px, 3vw, 48px);
+  }
+
+  .testimonialIntro { grid-column: 1 / -1; }
+
+  .testimonialQuoteFrame {
+    --quote-size: clamp(20px, 2vw, 34px);
+    gap: 8px;
+  }
+
+  .testimonialMessage blockquote {
+    padding: clamp(20px, 2vw, 32px);
+  }
+
+  .testimonialMessage blockquote p {
+    font-size: clamp(1.1rem, 1.35vw, 1.45rem);
+    line-height: 1.5;
+  }
+}
+
 @media (max-width: 900px) {
   .testimonial { grid-template-columns: 1fr; padding: 16px 12px; }
   .testimonialIntro h2 { max-width: none; }
