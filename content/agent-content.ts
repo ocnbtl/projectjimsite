@@ -2,7 +2,7 @@ import { business, services } from "@/content/site";
 import { siteUrl } from "@/content/site-url";
 import { projects } from "@/content/projects";
 import { contactFaqs } from "@/content/contact-faqs";
-import { clientTestimonial } from "@/content/testimonials";
+import { clientTestimonials, testimonialIntro } from "@/content/testimonials";
 import { stainingProcess, stainingProcessIntro, stainingApplications, stainingConsultation } from "@/content/staining";
 
 // Public information only. Keep these summaries aligned with the linked HTML
@@ -42,11 +42,9 @@ ${boundaries}
 
 ## Don’t just take it from us
 
-${clientTestimonial.intro}
+${testimonialIntro}
 
-${clientTestimonial.quote}
-
-— ${clientTestimonial.name} from [${clientTestimonial.company}](${clientTestimonial.companyProfileUrl}). This is a client message published with the site's approval, not a Google review or star rating.
+${clientTestimonials.map((client) => `${client.quote}\n\n— ${client.name} ${client.company ? `from [${client.company}](${client.companyProfileUrl})` : `of ${client.location}`}`).join("\n\n")}
 
 ## Contact and next steps
 

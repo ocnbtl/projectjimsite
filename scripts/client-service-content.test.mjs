@@ -17,7 +17,9 @@ test('approved client message and exact company profile appear in HTML and Markd
     assert.match(view, /Integrity Masonry/);
     assert.match(view, /0x89e9d567b68747eb:0x426a80dc9a7eef5e/);
     assert.match(view, /Don’t just take it from us/);
-    assert.match(view, /A note from our client Joe after he hired us to color match the brick on his project\./);
+    assert.ok(view.includes('My contractor recommended James to help fix some trouble spots on my brick house and to try to color match areas worked on by another brick mason. He did a phenomenal job and I am very pleased with the result! Highly recommend!'));
+    assert.match(view, /Mrs\. Klein/);
+    assert.match(view, /Madeira, Ohio/);
   }
   assert.match(text, /<blockquote>/);
   assert.match(text, /rel="noopener noreferrer"/);
@@ -29,12 +31,12 @@ test('testimonial decoration preserves the quotation and is hidden from assistiv
   const section = text.match(/<section[^>]+aria-labelledby="client-word-title"[^>]*>(.*?)<\/section>/s)?.[1];
   assert.ok(section);
   const icons = [...section.matchAll(/<svg[^>]+class="[^"]*testimonialQuoteIcon[^\"]*"[^>]*>/g)];
-  assert.equal(icons.length, 2);
+  assert.equal(icons.length, 4);
   for (const [icon] of icons) {
     assert.match(icon, /aria-hidden="true"/);
     assert.match(icon, /focusable="false"/);
   }
-  assert.equal(section.match(/<blockquote>/g)?.length, 1);
+  assert.equal(section.match(/<blockquote>/g)?.length, 2);
   assert.ok(section.includes(quote));
   const css = readFileSync(new URL('../app/home.module.css', import.meta.url), 'utf8');
   assert.match(css, /--message-gray: #d1d1d6;/);

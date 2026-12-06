@@ -2,7 +2,7 @@ import Image from "next/image";
 import { TransitionLink as Link } from "@/components/page-transitions";
 import { BeforeAfterSlider } from "@/components/before-after-slider";
 import { LocalBusinessSchema } from "@/components/local-business-schema";
-import { clientTestimonial } from "@/content/testimonials";
+import { clientTestimonials, testimonialIntro } from "@/content/testimonials";
 import { featuredProject, projects } from "@/content/projects";
 import { business, services } from "@/content/site";
 import styles from "./home.module.css";
@@ -292,30 +292,34 @@ export default function HomePage() {
       <section className={`${styles.testimonial} home-shell`} aria-labelledby="client-word-title">
         <div className={styles.testimonialIntro}>
           <h2 id="client-word-title">Don’t just take it from us.</h2>
-          <p>{clientTestimonial.intro}</p>
+          <p>{testimonialIntro}</p>
         </div>
-        <figure className={styles.testimonialMessage}>
-          <div className={styles.testimonialQuoteFrame}>
-            <svg className={`${styles.testimonialQuoteIcon} ${styles.testimonialQuoteOpen}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M9 5H3v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Zm12 0h-6v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Z" />
-            </svg>
-            <blockquote><p>{clientTestimonial.quote}</p></blockquote>
-            <svg className={`${styles.testimonialQuoteIcon} ${styles.testimonialQuoteClose}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M9 5H3v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Zm12 0h-6v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Z" />
-            </svg>
-          </div>
-          <figcaption>
-            <strong>{clientTestimonial.name}</strong>
-            <span>from</span>
-            <a href={clientTestimonial.companyProfileUrl} target="_blank" rel="noopener noreferrer"
-              aria-label={`${clientTestimonial.companyProfileName} on Google Maps (opens in a new tab)`}>
-              {clientTestimonial.company}
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+        {clientTestimonials.map((client) => (
+          <figure key={client.name} className={styles.testimonialMessage}>
+            <div className={styles.testimonialQuoteFrame}>
+              <svg className={`${styles.testimonialQuoteIcon} ${styles.testimonialQuoteOpen}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 5H3v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Zm12 0h-6v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Z" />
               </svg>
-            </a>
-          </figcaption>
-        </figure>
+              <blockquote><p>{client.quote}</p></blockquote>
+              <svg className={`${styles.testimonialQuoteIcon} ${styles.testimonialQuoteClose}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M9 5H3v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Zm12 0h-6v8h3c0 2-1 3-2 4l2 2c3-2 4-5 4-8V5Z" />
+              </svg>
+            </div>
+            <figcaption>
+              <strong>{client.name}</strong>
+              {client.company ? <>
+                <span>from</span>
+                <a href={client.companyProfileUrl} target="_blank" rel="noopener noreferrer"
+                  aria-label={`${client.companyProfileName} on Google Maps (opens in a new tab)`}>
+                  {client.company}
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+                  </svg>
+                </a>
+              </> : <span>of {client.location}</span>}
+            </figcaption>
+          </figure>
+        ))}
       </section>
 
       <section className={`${styles.closing} home-shell`} aria-labelledby="closing-title">
