@@ -35,7 +35,7 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
       await onReload();
       setAdding(false);
       setMessage(
-        'Crew member added. The administrator must also approve this exact email in Cloudflare Access before their first sign-in. No invitation email was sent.',
+        'Profile created. Ocean can now see the email in Admin. Wait for Cloudflare approval before asking them to sign in.',
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create account.');
@@ -116,8 +116,7 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
               <input name="email" type="email" autoComplete="off" required maxLength={254} />
             </Field>
             <p className="muted">
-              After adding them, ask the administrator to approve the same address in Cloudflare Access. They
-              will sign in with an email code. No email is sent by this form.
+              Ocean will see this address in Admin for Cloudflare approval. Once approved, they can sign in with an email code. No invitation is sent automatically.
             </p>
             <ErrorText message={error} />
             <div className="form-actions">

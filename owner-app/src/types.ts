@@ -1,5 +1,5 @@
 export type Row = Record<string, string | number | null> & { id: string };
-export type Person = { id: string; name: string; email: string; role: 'owner' | 'crew' };
+export type Person = { operator?:boolean; id: string; name: string; email: string; role: 'owner' | 'crew' };
 export type State = {
   me: Person;
   jobs: Row[];

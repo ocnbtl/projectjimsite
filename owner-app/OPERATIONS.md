@@ -36,3 +36,14 @@ For a broken application release, roll back to its preceding Worker version with
 Observe the first real owner session and receipt save, then review aggregate errors/CPU/requests after the first working day. Ocean owns investigation and reports actionable problems to Jim. No recurring monitoring automation has been created. Worker request logging is off to avoid retaining auth headers or private URLs; use aggregate metrics, structured in-app activity, and sanitized diagnostics. Never log receipts, financial fields, JWTs, cookies, codes, or raw request headers.
 
 Disable departed crew in Team immediately, then remove their exact Access allowlist entry and revoke sessions in Cloudflare. Already viewed/downloaded information cannot be retracted. Keep private backups; do not use public file links for financial records.
+
+## Office admin
+
+The designated MCC administrator lands on Office admin after a verified Cloudflare login with active owner membership. Other owners and crew keep their normal home. Open office switches to the operator’s existing owner view. It never impersonates another member.
+
+1. Add the person under Team or People & access. No invitation is sent.
+2. In Zero Trust → Access controls → Policies → MCC owners only, edit the Include emails. Add only their exact address. Preserve existing entries and avoid domain-wide rules.
+3. After saving, record the manual check in Office admin. This records an activity entry only. “Has signed in” means an identity has previously been linked. It does not indicate current presence or guarantee that the Cloudflare list is still current.
+4. For departures disable office access first, then remove the email in Cloudflare and record the check. Restoring office access requires a new sign-in and another check.
+
+Account changes and check confirmations require a sign-in within the last 15 minutes. No policy write token or database migration is required.

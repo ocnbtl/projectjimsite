@@ -1,0 +1,356 @@
+.adm-wrap {
+  width: min(1180px, 93%);
+  margin: auto;
+}
+.adm header {
+  background: var(--rail);
+  color: white;
+}
+.adm header > div,
+.adm-title,
+.adm-tools,
+.adm-email,
+.adm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.adm header > div {
+  height: 76px;
+}
+.adm .wordmark b {
+  color: #ffb693;
+}
+.adm header button {
+  background: transparent;
+  border-color: #ffffff38;
+}
+.adm header button:last-child {
+  border-color: transparent;
+}
+.adm header button:hover {
+  background: #ffffff14;
+}
+.adm-title {
+  margin: clamp(22px, 3vw, 42px) 0 24px;
+}
+.adm h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+}
+.adm small,
+.adm-card > p {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 450;
+}
+.adm-note,
+.adm-check {
+  background: var(--wash);
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+.adm-overview,
+.adm-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(4, 1fr);
+}
+.adm-overview section,
+.adm-card {
+  padding: var(--pad);
+  border-radius: 20px;
+  background: white;
+  box-shadow:
+    0 2px 4px #20292806,
+    inset 0 0 0 1px var(--line);
+}
+.adm-overview section {
+  font-size: 14px;
+  font-weight: 560;
+}
+.adm-overview svg {
+  float: right;
+  color: var(--accent);
+  width: 19px;
+  height: 19px;
+}
+.adm-overview strong {
+  display: block;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  margin-top: 12px;
+}
+.adm-overview strong small {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.adm progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent);
+}
+.adm-grid {
+  grid-template-columns: 1.9fr 1fr;
+  align-items: start;
+  margin: var(--gap) 0 64px;
+}
+.adm-head {
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+.adm h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.adm-filters {
+  display: flex;
+  gap: 6px;
+  margin: 18px 0 10px;
+}
+.adm-filters button {
+  border: 0;
+  font-size: 13px;
+  padding: 6px 12px;
+  gap: 5px;
+}
+.adm-filters b {
+  color: #90321a;
+  background: #ffe5d3;
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+.adm-filters [aria-pressed='true'] {
+  background: var(--rail);
+  color: white;
+}
+.adm-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto 18px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  padding: 17px 0;
+  gap: 12px;
+}
+.adm-avatar {
+  display: grid;
+  place-items: center;
+  color: #336659;
+  background: #e1f0ec;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 650;
+}
+.adm-avatar.owner {
+  background: #f6e9df;
+  color: #984021;
+}
+.adm-row strong {
+  font-size: 15px;
+  margin-right: 4px;
+}
+.adm-address,
+.adm-event small,
+.adm-check small {
+  display: block;
+  margin-top: 4px;
+}
+.adm-state {
+  background: #f1f2ee;
+  color: #5a625f;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.adm-state.review {
+  background: #fff0dc;
+  color: #91410d;
+}
+.adm-state.checked {
+  background: #e5f3ee;
+  color: #246047;
+}
+.adm-empty {
+  padding: 28px 0;
+}
+.adm-out {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+  background: none;
+  border: 0;
+  min-height: 44px;
+}
+.adm-out:hover {
+  text-decoration: underline;
+}
+.adm-event {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 12px;
+  font-size: 14px;
+  padding: 14px 0;
+}
+.adm-event svg {
+  color: #537568;
+  margin-top: 2px;
+}
+.adm-event + .adm-event {
+  border-top: 1px solid var(--line);
+}
+.adm-detail {
+  display: grid;
+  gap: 14px;
+  font-size: 15px;
+}
+.adm-email button,
+.adm svg {
+  flex-shrink: 0;
+}
+.adm-check p {
+  margin-top: 10px;
+}
+.adm-check label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.adm-check input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+@media (max-width: 960px) {
+  .adm-grid {
+    grid-template-columns: 1fr;
+  }
+  .adm-overview {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .adm-tools {
+    gap: 2px;
+  }
+  .adm header > div {
+    height: 64px;
+    gap: 5px;
+  }
+  .adm header button,
+  .adm-head button {
+    padding: 9px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .adm .wordmark {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .adm .wordmark svg {
+    width: 29px;
+    height: 32px;
+  }
+  .adm .wordmark b {
+    font-size: 17px;
+  }
+  .adm button[aria-label='Sign out'] span,
+  .adm-title button span {
+    display: none;
+  }
+  .adm-title button,
+  .adm-tools button:last-child {
+    width: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  .adm-grid,
+  .adm-overview {
+    gap: 10px;
+  }
+  .adm-overview section,
+  .adm-card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+  .adm-overview section,
+  .adm small {
+    font-size: 12px;
+  }
+  .adm-overview strong {
+    font-size: 25px;
+    margin-top: 6px;
+  }
+  .adm-overview strong small {
+    font-size: 14px;
+  }
+  .adm-overview svg {
+    width: 16px;
+    margin-left: 3px;
+  }
+  .adm h2 {
+    font-size: 18px;
+  }
+  .adm-filters {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  .adm-filters button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .adm-row {
+    grid-template-columns: auto 1fr 16px;
+    gap: 7px 9px;
+  }
+  .adm-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .adm-state {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .adm-row svg {
+    grid-area: 1/3/3/4;
+  }
+}
+.adm-overview strong small,
+.adm-row strong + small {
+  display: inline;
+}
+.adm-overview progress {
+  appearance: none;
+  background: var(--line);
+  border: none;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.adm-overview progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.adm-overview progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.adm-overview progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.adm-check label input[type='checkbox'] {
+  padding: 0;
+  margin: 0;
+}

@@ -1,3 +1,4 @@
+import {administration,isOperator} from './admin';
 import {clock} from './clock';
 import type {Env} from './env';
 import {accessSignOut} from './access';
@@ -21,10 +22,11 @@ async function route(request:Request,env:Env):Promise<Response> {
   if(path.startsWith('/api/auth/')||path==='/api/setup')throw new HttpError(404,'Not found.');
   const actor=await member(request,env);
   if(mutate){const bucket=path==='/api/import/preview'?'preview':path==='/api/import/commit'?'import':/^\/api\/receipt-uploads\/[^/]+\/parts\//.test(path)?'photo-part':'write';await limit(env,`${bucket}:${actor.id}`,bucket==='photo-part'?180:bucket==='preview'||bucket==='import'?100:60);}
+  if(path==='/api/admin')return administration(request,env,actor);
   if(path==='/api/state' && request.method==='GET'){
     if(url.searchParams.get('bootstrap')==='1'){
       const storage=actor.role==='owner'?await env.DB.prepare('SELECT used_bytes,cap_bytes FROM receipt_storage WHERE id=1').first():undefined;
-      return json({me:{id:actor.id,name:actor.name,email:actor.email,role:actor.role},storage});
+      return json({me:{id:actor.id,name:actor.name,email:actor.email,role:actor.role,operator:isOperator(actor)},storage});
     }
     return state(env,actor,url.searchParams.get('collection')||'jobs',url.searchParams.get('cursor')||'');
   }

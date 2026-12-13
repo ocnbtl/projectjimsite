@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, post, ApiError } from './api';
 import { loadState } from './load-state';
 import type { State, Page, Editor, Row } from './types';
@@ -18,7 +18,10 @@ import '@fontsource-variable/inter/index.css';
 import './styles.css';
 import './office.css';
 
+const Admin = lazy(() => import('./Admin'));
 export function App() {
+  const [operator, setOperator] = useState<State['me'] | null>(null);
+  const [office, setOffice] = useState(false);
   const [state, setState] = useState<State | null>(null),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(''),
@@ -64,8 +67,15 @@ export function App() {
     setLoading(true);
     setError('');
     try {
-      await reload();
+      const initial = await api<Pick<State, 'me' | 'storage'>>('state?bootstrap=1');
+      if (initial.me.operator) {
+        setOperator(initial.me);
+        setTour('closed');
+        return;
+      }
+      setState(await loadState(api, undefined, initial));
     } catch (e) {
+      setOperator(null);
       setState(null);
       if (!(e instanceof ApiError && e.status === 401))
         setError(e instanceof Error ? e.message : 'Could not load.');
@@ -76,6 +86,7 @@ export function App() {
   useEffect(() => {
     void start();
     const clear = () => {
+      setOperator(null);
       setState(null);
       setEditor(null);
       setReceipt(null);
@@ -88,6 +99,7 @@ export function App() {
     try {
       const result = await post<{ logoutUrl: string }>('auth/sign-out', {});
       window.location.assign(result.logoutUrl);
+      setOperator(null);
       setState(null);
       setEditor(null);
       setReceipt(null);
@@ -104,6 +116,26 @@ export function App() {
       <main className="loading" role="status">
         Opening your office…
       </main>
+    );
+  if (operator && !office)
+    return (
+      <Suspense fallback={<main className="loading">Opening admin…</main>}>
+        <Admin
+          me={operator}
+          error={error}
+          signOut={signOut}
+          openOffice={async () => {
+            setError('');
+            try {
+              await reload();
+              navigate('Today');
+              setOffice(true);
+            } catch {
+              setError('Could not open the office. Please refresh.');
+            }
+          }}
+        />
+      </Suspense>
     );
   if (!state)
     return (
@@ -188,6 +220,20 @@ export function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          {operator && (
+            <button
+              onClick={() => {
+                setOffice(false);
+                setState(null);
+                setError('');
+                setMenu(false);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <Icon name="privacy" />
+              Back to admin
+            </button>
+          )}
           <button onClick={quickTour}>
             <Icon name="tour" />
             Quick tour
