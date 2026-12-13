@@ -44,7 +44,11 @@ ${boundaries}
 
 ${testimonialIntro}
 
-${clientTestimonials.map((client) => `${client.quote}\n\n— ${client.name} ${client.company ? `from [${client.company}](${client.companyProfileUrl})` : `of ${client.location}`}`).join("\n\n")}
+${clientTestimonials.map((client) => {
+  const company = client.companyProfileUrl ? `[${client.company}](${client.companyProfileUrl})` : client.company;
+  const credit = company ? `from ${company}` : `of ${client.location}`;
+  return `${client.quote}\n\n— ${client.name} ${credit}`;
+}).join("\n\n")}
 
 ## Contact and next steps
 

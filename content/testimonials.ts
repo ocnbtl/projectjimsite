@@ -1,6 +1,6 @@
 // Verbatim client message and attribution supplied and approved by Ocean.
 // This is a testimonial, not a Google review or a star rating.
-export const testimonialIntro = "Here’s what our clients had to say after we matched the brick on their projects.";
+export const testimonialIntro = "Here’s what our clients had to say after we matched their brick and mortar.";
 
 export const clientTestimonials = [{
   name: "Joe Brown",
@@ -12,4 +12,8 @@ export const clientTestimonials = [{
   name: "Mrs. Klein",
   location: "Madeira, Ohio",
   quote: "My contractor recommended James to help fix some trouble spots on my brick house and to try to color match areas worked on by another brick mason. He did a phenomenal job and I am very pleased with the result! Highly recommend!",
+}, {
+  name: "Kimberly",
+  company: "Custom Homes by SDC LLC",
+  quote: "My experience with James of MCC Masonry Color Corrections LLC. It was a wonderful experience! I had no idea about this craft before needing his services. He is an artist that brings about excellent results. He was prompt, friendly and very meticulous. If I ever need mortar dyed and color matched in the future I will hire James of MCC again and refer him to anyone asking about him. Thanks, 😊",
 }];

@@ -307,7 +307,7 @@ export default function HomePage() {
             </div>
             <figcaption>
               <strong>{client.name}</strong>
-              {client.company ? <>
+              {client.companyProfileUrl ? <>
                 <span>from</span>
                 <a href={client.companyProfileUrl} target="_blank" rel="noopener noreferrer"
                   aria-label={`${client.companyProfileName} on Google Maps (opens in a new tab)`}>
@@ -316,7 +316,7 @@ export default function HomePage() {
                     <path d="M15 3h6v6M10 14 21 3M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
                   </svg>
                 </a>
-              </> : <span>of {client.location}</span>}
+              </> : <span>{client.company ? `from ${client.company}` : `of ${client.location}`}</span>}
             </figcaption>
           </figure>
         ))}

@@ -199,11 +199,20 @@
 @media (min-width: 960px) {
   .testimonial {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
     column-gap: clamp(24px, 3vw, 48px);
+    row-gap: clamp(20px, 2vw, 32px);
   }
 
   .testimonialIntro { grid-column: 1 / -1; }
+
+  .testimonialMessage {
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .testimonialMessage:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .testimonialMessage figcaption { min-height: 44px; margin-top: 8px; }
 
   .testimonialQuoteFrame {
     --quote-size: clamp(20px, 2vw, 34px);
@@ -211,6 +220,9 @@
   }
 
   .testimonialMessage blockquote {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
     padding: clamp(20px, 2vw, 32px);
   }
 
@@ -226,10 +238,15 @@
 }
 
 @media (max-width: 600px) {
+  .testimonial { gap: 18px; padding-block: 10px; }
+  .testimonialIntro > p { margin-top: 10px; }
+  .testimonialMessage blockquote { padding: 18px; }
+  .testimonialMessage blockquote p { line-height: 1.48; }
+  .testimonialMessage figcaption { margin-top: 8px; gap: 3px 5px; }
   .testimonialQuoteFrame {
-    --quote-size: 36px;
+    --quote-size: 28px;
     display: block;
-    padding-top: 48px;
+    padding-top: 32px;
     position: relative;
   }
 
