@@ -7,6 +7,8 @@ import { dollars, words } from './types';
 import { Icon, Empty, ErrorText, Modal } from './ui';
 import { ImportPanel } from './ImportPanel';
 import { post } from './api';
+const focusFilter = (tab: Ledger) =>
+  tab === 'expenses' ? 'review' : tab === 'invoices' ? 'unpaid' : 'current';
 export function Money({
   initial,
   state,
@@ -21,7 +23,7 @@ export function Money({
   onReload: () => Promise<void>;
 }) {
   const [tab, setTab] = useState<Ledger>(initial.tab),
-    [filter, setFilter] = useState(initial.filter ?? 'current'),
+    [filter, setFilter] = useState(initial.filter ?? focusFilter(initial.tab)),
     [month, setMonth] = useState(initial.month ?? ''),
     [query, setQuery] = useState(''),
     [showImport, setShowImport] = useState(false),
@@ -56,10 +58,11 @@ export function Money({
         .includes(query.trim().toLowerCase()),
   );
   const filters = [
-    ['current', 'All non-void'],
+    ['current', tab === 'expenses' ? 'All expenses' : tab === 'invoices' ? 'All invoices' : 'All trips'],
     ...(tab === 'expenses'
       ? [
-          ['review', 'Expenses to review'],
+          ['review', 'Needs review'],
+          ['reviewed', 'Reviewed'],
           ['missing', 'Missing receipts'],
         ]
       : tab === 'invoices'
@@ -101,9 +104,9 @@ export function Money({
     <>
       <div className="section-heading">
         <label className="period">
-          Reporting period{' '}
+          Show totals for{' '}
           <select value={month} onChange={(e) => setMonth(e.target.value)}>
-            <option value="">All dates</option>
+            <option value="">All time</option>
             {[
               ...new Set([
                 today().slice(0, 7),
@@ -124,9 +127,9 @@ export function Money({
       </div>
       <div className="totals">
         {[
-          ['Recorded payments', paid],
+          ['Paid on invoices', paid],
           ['Expenses', spent],
-          ['Invoice balance', outstanding],
+          ['Still owed', outstanding],
         ].map(([label, n]) => (
           <div className="panel" key={label}>
             <span>{label}</span>
@@ -134,10 +137,16 @@ export function Money({
           </div>
         ))}
       </div>
-      <p className="muted">
-        {month ? 'Selected month' : 'All dates'} · By invoice or expense date, excluding voids. List filters
-        below don’t affect these totals.
-      </p>
+      <details className="totals-help">
+        <summary>How do these totals work?</summary>
+        <p>
+          The month applies to the whole page. We use the date on each invoice or expense and skip voided
+          records. Payments count toward the original invoice, even if the customer paid later.
+        </p>
+        <p>
+          Search and the menu below narrow the list and its subtotal. The three numbers above stay the same.
+        </p>
+      </details>
       <section className="panel">
         <div className="section-heading">
           <div className="tabs">
@@ -148,7 +157,7 @@ export function Money({
                 key={t}
                 onClick={() => {
                   setTab(t);
-                  setFilter('current');
+                  setFilter(focusFilter(t));
                   setQuery('');
                 }}
               >
@@ -182,20 +191,22 @@ export function Money({
         </div>
         <div className="split">
           <small role="status">
-            {rows.length} {rows.length === 1 ? 'record' : 'records'}
+            Showing {rows.length} {rows.length === 1 ? 'record' : 'records'}
             {filter !== 'void' &&
               ' · ' +
                 (tab === 'mileage'
                   ? (subtotal / 10).toFixed(1) + ' mi'
-                  : dollars(subtotal) + (tab === 'invoices' ? ' due' : ''))}
+                  : tab === 'invoices' && filter === 'paid'
+                    ? dollars(rows.reduce((a, r) => a + Number(r.paid_cents), 0)) + ' paid'
+                    : dollars(subtotal) + (tab === 'invoices' ? ' due' : ''))}
           </small>
-          {(query || filter !== 'current' || month) && (
+          {(query || filter !== focusFilter(tab) || month) && (
             <button
               className="link"
               onClick={() => {
                 setMonth('');
                 setQuery('');
-                setFilter('current');
+                setFilter(focusFilter(tab));
               }}
             >
               Reset filters
@@ -203,7 +214,27 @@ export function Money({
           )}
         </div>
         {!rows.length ? (
-          <Empty title="No matching records" />
+          <Empty
+            title={
+              !query && filter === 'review'
+                ? 'No expenses waiting for review'
+                : !query && filter === 'unpaid'
+                  ? 'No unpaid invoices'
+                  : 'No matching records'
+            }
+            action={
+              filter !== 'current' ? (
+                <button
+                  onClick={() => {
+                    setFilter('current');
+                    setQuery('');
+                  }}
+                >
+                  Show {filters[0][1].toLowerCase()}
+                </button>
+              ) : undefined
+            }
+          />
         ) : (
           <div className="record-list">
             {rows.map((row) => (

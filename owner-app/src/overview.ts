@@ -8,6 +8,8 @@ export function included(row: Row, filter = 'current') {
       return !row.receipt_id;
     case 'review':
       return row.status === 'submitted';
+    case 'reviewed':
+      return row.status === 'reviewed';
     case 'unpaid':
       return openBalance(row) > 0;
     case 'paid':

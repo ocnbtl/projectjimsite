@@ -9,23 +9,28 @@ const expense = {
 const week = {
   target: 'week',
   title: 'See what’s on the schedule',
-  text: 'A dot means there’s a job that day. Choose a date to see the work, then open a job for the address and details.',
+  text: 'The number under each date counts that day’s jobs. Tap a date, then a job to see its address and what needs doing.',
 };
 const ownerSteps = [
   {
     target: 'job',
     title: 'Start with a job',
-    text: 'Choose a customer or add a new one. If you’re still working out the details, save the job as a lead and schedule it later.',
+    text: 'In New job, choose a name under Customer or tap “+ Add a new customer.” Name the job and save it as a Lead if you don’t have a date yet.',
   },
   expense,
   week,
   {
     target: 'review',
     title: 'Catch up on paperwork',
-    text: 'Open a row to review expenses, find missing receipts or see which invoices still need payment.',
+    text: 'Each number opens a list. Check the crew’s purchases, find expenses that need a receipt, or see who still owes you money before you call.',
   },
 ];
 const crewSteps = [
+  {
+    target: 'clock',
+    title: 'Track time on a job',
+    text: 'When work starts, choose your assigned job and tap Clock in. You can close the app. Return here to Clock out before switching jobs.',
+  },
   expense,
   {
     target: 'mileage',
@@ -40,8 +45,14 @@ const crewSteps = [
   },
 ];
 
-type Props = { owner: boolean; replay: boolean; onClose: () => void };
-export function Walkthrough({ owner, replay, onClose }: Props) {
+type Props = {
+  owner: boolean;
+  replay: boolean;
+  newJob: () => void;
+  hasCustomer: boolean;
+  onClose: () => void;
+};
+export function Walkthrough({ owner, replay, newJob, hasCustomer, onClose }: Props) {
   const key = 'mcc-office-tour-v1-' + (owner ? 'owner' : 'crew');
   const [show] = useState(() => {
     try {
@@ -128,13 +139,17 @@ export function Walkthrough({ owner, replay, onClose }: Props) {
     };
   }, [step]);
 
-  function finish() {
+  function finish(open = false) {
     try {
       localStorage.setItem(key, 'done');
     } catch {
       /* Storage may be disabled. */
     }
     onClose();
+    if (open) {
+      newJob();
+      return;
+    }
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>('.page-head h1')?.focus({ preventScroll: true }),
     );
@@ -158,7 +173,7 @@ export function Walkthrough({ owner, replay, onClose }: Props) {
             <Icon name="tour" size={18} /> Quick tour · {index + 1} of {steps.length}
           </span>
           {!last && (
-            <button className="link" onClick={finish}>
+            <button className="link" onClick={() => finish()}>
               Skip tour
             </button>
           )}
@@ -166,7 +181,16 @@ export function Walkthrough({ owner, replay, onClose }: Props) {
         <div id="tour-instructions" aria-live="polite" aria-atomic="true">
           <div key={index} className="tour-copy">
             <h2>{step.title}</h2>
-            <p>{step.text}</p>
+            <p>
+              {step.target === 'job' && !hasCustomer
+                ? 'Enter the customer’s name, then tap “Save and continue to job.” Give the job a name and save it as a Lead if you don’t have a date yet.'
+                : step.text}
+            </p>
+            {step.target === 'job' && (
+              <button className="link" onClick={() => finish(true)}>
+                Open New job <Icon name="arrow" size={16} />
+              </button>
+            )}
           </div>
         </div>
         <div className="tour-controls">

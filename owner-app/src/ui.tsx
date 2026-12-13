@@ -1,5 +1,14 @@
 import { useEffect, useRef, useId, type ReactNode, type FormEvent } from 'react';
 import {
+  Timer,
+  ShieldCheck,
+  HardDrive,
+  Download,
+  RefreshCw,
+  BookOpen,
+  Play,
+  Square,
+  ChevronDown,
   CalendarDays,
   Compass,
   FileClock,
@@ -26,6 +35,15 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 const icons: Record<string, LucideIcon> = {
+  clock: Timer,
+  privacy: ShieldCheck,
+  storage: HardDrive,
+  download: Download,
+  refresh: RefreshCw,
+  help: BookOpen,
+  play: Play,
+  stop: Square,
+  expand: ChevronDown,
   tour: Compass,
   invoice: FileClock,
   Today: CalendarDays,

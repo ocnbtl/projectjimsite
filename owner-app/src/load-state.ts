@@ -1,5 +1,5 @@
 import type {State,Row} from './types';
-export const collections=['jobs','customers','expenses','mileage','invoices','team','notes','activity','assignments','imports'] as const;
+export const collections=['jobs','customers','expenses','mileage','invoices','team','notes','shifts','activity','assignments','imports'] as const;
 export async function loadState(get:<T>(path:string)=>Promise<T>,previous?:State):Promise<State>{
   const base=await get<Pick<State,'me'|'storage'>>('state?bootstrap=1');
   const result={...base,truncated:false,cursors:{}} as State;
@@ -12,7 +12,7 @@ export async function loadState(get:<T>(path:string)=>Promise<T>,previous?:State
     }
     result[name]=[...new Map(rows.map(row=>[row.id,row])).values()];
     if(cursor){result.cursors[name]=cursor;result.truncated=true;}
-    result[name].sort((a,b)=>name==='customers'||name==='team'?String(a.name).localeCompare(String(b.name)):String(b.date??b.created_at??b.scheduled_date??'').localeCompare(String(a.date??a.created_at??a.scheduled_date??'')));
+    result[name].sort((a,b)=>name==='shifts'||name==='activity'?Number(b.position)-Number(a.position):name==='customers'||name==='team'?String(a.name).localeCompare(String(b.name)):String(b.date??b.created_at??b.scheduled_date??'').localeCompare(String(a.date??a.created_at??a.scheduled_date??'')));
   }));
   return result;
 }

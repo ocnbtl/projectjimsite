@@ -46,7 +46,7 @@ const { chromium } = require('@playwright/test'),
         await p.setViewportSize({ width, height });
         if (width !== 1440) await replay();
         const names =
-          role === 'owner' ? ['job', 'expense', 'week', 'review'] : ['expense', 'mileage', 'week', 'recent'];
+          role === 'owner' ? ['job', 'expense', 'week', 'review'] : ['clock', 'expense', 'mileage', 'week', 'recent'];
         for (const [i, target] of names.entries()) {
           if (i === 1) {
             await click('Back');
@@ -85,7 +85,7 @@ const { chromium } = require('@playwright/test'),
           }, target);
           if (res) issues.push([role, width, ...res]);
           if (!motion) assert.equal(await p.evaluate(() => document.getAnimations().length), 0);
-          await click(i === 3 ? 'Done' : 'Next');
+          await click(i === names.length - 1 ? 'Done' : 'Next');
         }
         assert.equal(await p.locator('dialog').count(), 0);
         await p.reload();
@@ -103,7 +103,8 @@ const { chromium } = require('@playwright/test'),
       assert.equal(await p.locator('.tour').count(), 0);
       console.log(role, 'tour complete');
       if (role === 'owner') {
-        await click('New job');
+        await replay();
+        await click('Open New job');
         await p.getByRole('dialog', { name: 'Add customer' }).waitFor();
         await click('Cancel');
       }

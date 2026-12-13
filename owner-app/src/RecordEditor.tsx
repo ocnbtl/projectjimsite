@@ -139,6 +139,19 @@ export function RecordEditor({
     >
       <Form onSubmit={submit}>
         <fieldset disabled={busy}>
+          {editor.startJob && (
+            <div className="job-tip">
+              <strong>First, who’s the job for?</strong>Only the customer’s name is required. Save it to go
+              straight to job details.
+            </div>
+          )}
+          {kind === 'jobs' && !row && (
+            <div className="job-tip">
+              <strong>Give the job a name you’ll recognize</strong>Try “Front steps – brick repair”. If the
+              date is set, choose Scheduled and enter the date. Otherwise, save as a Lead. After saving, open
+              Crew to assign the work.
+            </div>
+          )}
           {kind === 'customers' && (
             <>
               {input('name', 'Customer name', true)}

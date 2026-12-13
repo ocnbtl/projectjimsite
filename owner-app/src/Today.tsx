@@ -63,6 +63,12 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
     return dateKey(d);
   };
   const week = Array.from({ length: 7 }, (_, i) => shift(i - dayOf(day).getDay()));
+  const jobCounts = new Map<string, number>();
+  for (const job of state.jobs)
+    if (job.status !== 'archived' && job.scheduled_date) {
+      const date = String(job.scheduled_date);
+      jobCounts.set(date, (jobCounts.get(date) ?? 0) + 1);
+    }
   const scheduled = state.jobs.filter((j) => j.status !== 'archived' && j.scheduled_date === day);
   const stages = [
     ['lead', 'Leads', counts.lead, 'New opportunities'],
@@ -83,14 +89,14 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
       name: 'Payments',
       amount: dollars(paid),
       info: 'On ' + monthName + ' invoices',
-      go: () => money({ tab: 'invoices', month }),
+      go: () => money({ tab: 'invoices', month, filter: 'current' }),
     },
     {
       icon: 'receipt',
       name: 'Expenses',
       amount: dollars(spent),
       info: monthName + ' expenses',
-      go: () => money({ tab: 'expenses', month }),
+      go: () => money({ tab: 'expenses', month, filter: 'current' }),
     },
     {
       icon: 'invoice',
@@ -149,21 +155,22 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
             <button aria-label="Previous week" onClick={() => pick(shift(-7))}>
               <Icon name="back" size={17} />
             </button>
-            {week.map((d) => (
-              <button
-                key={d}
-                className={
-                  state.jobs.some((j) => j.scheduled_date === d && j.status !== 'archived') ? 'has-job' : ''
-                }
-                aria-pressed={d === day}
-                aria-current={today === d ? 'date' : undefined}
-                aria-label={dayOf(d).toDateString()}
-                onClick={() => pick(d)}
-              >
-                <span>{dayOf(d).toLocaleDateString('en-US', { weekday: 'short' })}</span>
-                {dayOf(d).getDate()}
-              </button>
-            ))}
+            {week.map((d) => {
+              const n = jobCounts.get(d) ?? 0;
+              return (
+                <button
+                  key={d}
+                  aria-pressed={d === day}
+                  aria-current={today === d ? 'date' : undefined}
+                  aria-label={dayOf(d).toDateString() + ', ' + n + (n === 1 ? ' job' : ' jobs')}
+                  onClick={() => pick(d)}
+                >
+                  <span>{dayOf(d).toLocaleDateString('en-US', { weekday: 'short' })}</span>
+                  {dayOf(d).getDate()}
+                  <b className="job-count">{n || ''}</b>
+                </button>
+              );
+            })}
             <button aria-label="Next week" onClick={() => pick(shift(7))}>
               <Icon name="next" size={17} />
             </button>
@@ -194,6 +201,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
         {owner && (
           <section className="panel attention" data-guide="review">
             <h2>Needs attention</h2>
+            <small>Choose a list to check purchases or follow up on payments.</small>
             {(
               [
                 ['file', 'Expenses to review', review, 'review'],
@@ -216,7 +224,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
         <section className="panel pipeline">
           <h2>Job pipeline</h2>
           <small>
-            {total} open {total === 1 ? 'job' : 'jobs'} · All dates
+            {total} open {total === 1 ? 'job' : 'jobs'}
           </small>
           {total > 0 && (
             <div className="bar" aria-hidden="true">

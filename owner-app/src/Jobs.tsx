@@ -1,3 +1,4 @@
+import { JobClock } from './JobClock';
 import { useState } from 'react';
 import type { State, Editor, Row } from './types';
 import { dollars, words, shortDate } from './types';
@@ -160,6 +161,7 @@ function JobDetail({
         </div>
         {owner && <button onClick={() => onEdit({ kind: 'jobs', row: job })}>Edit job</button>}
       </div>
+      {!owner && <JobClock state={state} job={job} onReload={onReload} />}
       <div className="tabs detail-tabs">
         {['Details', 'Updates', 'Expenses', 'Mileage', ...(owner ? ['Invoices', 'Crew'] : [])].map((t) => (
           <button

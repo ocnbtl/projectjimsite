@@ -7,6 +7,7 @@ import { RecordEditor } from './RecordEditor';
 import { ReceiptManager } from './ReceiptManager';
 import { Jobs } from './Jobs';
 import { Money } from './Money';
+import { JobClock } from './JobClock';
 import { Team } from './Team';
 import { Settings } from './Settings';
 import { Brand, Icon, Empty, ErrorText } from './ui';
@@ -15,6 +16,7 @@ import { Today } from './Today';
 import { today, dayOf, words, type MoneyView } from './types';
 import '@fontsource-variable/inter/index.css';
 import './styles.css';
+import './office.css';
 
 export function App() {
   const [state, setState] = useState<State | null>(null),
@@ -112,6 +114,10 @@ export function App() {
     );
   const owner = state.me.role === 'owner';
   const nav: Page[] = owner ? ['Today', 'Jobs', 'Customers', 'Money', 'Team'] : ['Today', 'Jobs'];
+  function quickTour() {
+    navigate('Today');
+    setTour('replay');
+  }
   function navigate(next: Page) {
     window.scrollTo(0, 0);
     setFilter('all');
@@ -182,12 +188,7 @@ export function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button
-            onClick={() => {
-              navigate('Today');
-              setTour('replay');
-            }}
-          >
+          <button onClick={quickTour}>
             <Icon name="tour" />
             Quick tour
           </button>
@@ -279,6 +280,7 @@ export function App() {
           </p>
         )}
 
+        {!owner && page === 'Today' && <JobClock state={state} onReload={refresh} />}
         {page === 'Today' && (
           <Today
             state={state}
@@ -386,7 +388,7 @@ export function App() {
             <Team state={state} onReload={refresh} />
           </section>
         )}
-        {page === 'Settings' && <Settings state={state} />}
+        {page === 'Settings' && <Settings state={state} replay={quickTour} />}
         {!owner && page === 'Today' && (
           <section data-guide="recent" className="activity">
             <h2>Your recent expenses</h2>
@@ -411,7 +413,14 @@ export function App() {
         )}
       </main>
       {tour !== 'closed' && page === 'Today' && (
-        <Walkthrough key={tour} owner={owner} replay={tour === 'replay'} onClose={() => setTour('closed')} />
+        <Walkthrough
+          newJob={() => edit({ kind: 'jobs' })}
+          hasCustomer={state.customers.some((c) => !c.archived)}
+          key={tour}
+          owner={owner}
+          replay={tour === 'replay'}
+          onClose={() => setTour('closed')}
+        />
       )}
       {editor && (
         <RecordEditor

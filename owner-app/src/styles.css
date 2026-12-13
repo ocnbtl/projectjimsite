@@ -380,7 +380,7 @@ h2 + small {
   gap: 3px;
 }
 .week button {
-  padding: 6px 0 11px;
+  padding: 6px 0;
   position: relative;
   gap: 2px;
   flex-direction: column;
@@ -392,21 +392,9 @@ h2 + small {
   font-size: 12px;
   font-weight: 480;
 }
-.week .has-job:after {
-  content: '';
-  position: absolute;
-  bottom: 4px;
-  background: var(--accent);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-}
 .week button[aria-pressed='true'] {
   background: var(--accent);
   color: white;
-}
-.week button[aria-pressed='true']:after {
-  background: white;
 }
 .free-day,
 .empty {
@@ -799,15 +787,6 @@ dd {
 }
 .void {
   color: var(--muted);
-}
-.settings section:last-child {
-  grid-column: 1/-1;
-}
-.settings p {
-  max-width: 78ch;
-}
-.settings h3 {
-  margin-top: 22px;
 }
 .error,
 .success {

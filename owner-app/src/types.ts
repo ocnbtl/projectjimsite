@@ -10,6 +10,7 @@ export type State = {
   team: Row[];
   notes: Row[];
   activity: Row[];
+  shifts: Row[];
   assignments: Row[];
   imports: Row[];
   truncated: boolean;

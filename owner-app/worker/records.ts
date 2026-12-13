@@ -11,20 +11,21 @@ export async function statePage(env:Env,actor:Member,collection:string,cursor=''
   const owned=actor.role==='owner';
   const queries:Record<string,{sql:string;args:unknown[]}>={
     jobs:{sql:`SELECT j.id,j.title,j.address,j.status,j.scheduled_date,j.scope,j.version,j.customer_id,c.name AS customer_name,c.phone AS customer_phone ${owned?',j.owner_notes,j.quoted_cents':''} FROM jobs j JOIN customers c ON c.id=j.customer_id WHERE j.id>? AND (?='owner' OR EXISTS(SELECT 1 FROM assignments a WHERE a.job_id=j.id AND a.user_id=?)) ORDER BY j.id LIMIT 11`,args:[cursor,actor.role,actor.id]},
+    shifts:{sql:"SELECT id,user_id,job_id,started_at,ended_at,rowid AS position FROM job_shifts WHERE rowid<COALESCE(CAST(NULLIF(?,'') AS INTEGER),9223372036854775807) AND (?='owner' OR user_id=?) ORDER BY rowid DESC LIMIT 11",args:[cursor,actor.role,actor.id]},
     customers:{sql:'SELECT * FROM customers WHERE id>? ORDER BY id LIMIT 11',args:[cursor]},
     expenses:{sql:"SELECT e.*,r.id AS receipt_id,u.name AS submitted_by FROM expenses e LEFT JOIN receipts r ON r.expense_id=e.id JOIN user u ON u.id=e.user_id WHERE e.id>? AND (?='owner' OR e.user_id=?) ORDER BY e.id LIMIT 11",args:[cursor,actor.role,actor.id]},
     mileage:{sql:"SELECT m.*,u.name AS submitted_by FROM mileage m JOIN user u ON u.id=m.user_id WHERE m.id>? AND (?='owner' OR m.user_id=?) ORDER BY m.id LIMIT 11",args:[cursor,actor.role,actor.id]},
     invoices:{sql:'SELECT * FROM invoices WHERE id>? ORDER BY id LIMIT 11',args:[cursor]},
     team:{sql:'SELECT u.id,u.name,u.email,m.role,m.active FROM members m JOIN user u ON u.id=m.user_id WHERE u.id>? ORDER BY u.id LIMIT 11',args:[cursor]},
     notes:{sql:"SELECT n.*,u.name AS author FROM job_notes n JOIN user u ON u.id=n.author_id WHERE n.id>? AND (?='owner' OR EXISTS(SELECT 1 FROM assignments a WHERE a.job_id=n.job_id AND a.user_id=?)) ORDER BY n.id LIMIT 11",args:[cursor,actor.role,actor.id]},
-    activity:{sql:"SELECT a.id,a.action,a.entity_id,a.job_id,a.created_at,u.name AS actor FROM activity a JOIN user u ON u.id=a.actor_id WHERE a.id>? AND (?='owner' OR a.actor_id=?) ORDER BY a.id LIMIT 11",args:[cursor,actor.role,actor.id]},
+    activity:{sql:"SELECT a.rowid AS position,a.id,a.actor_id,a.action,a.entity_id,a.job_id,a.created_at,u.name AS actor FROM activity a JOIN user u ON u.id=a.actor_id WHERE a.rowid<COALESCE(CAST(NULLIF(?,'') AS INTEGER),9223372036854775807) AND (?='owner' OR a.actor_id=?) ORDER BY a.rowid DESC LIMIT 11",args:[cursor,actor.role,actor.id]},
     assignments:{sql:"SELECT a.job_id||':'||a.user_id AS id,a.job_id,a.user_id,u.name FROM assignments a JOIN user u ON u.id=a.user_id WHERE a.job_id||':'||a.user_id>? AND (?='owner' OR EXISTS(SELECT 1 FROM assignments mine WHERE mine.job_id=a.job_id AND mine.user_id=?)) ORDER BY a.job_id||':'||a.user_id LIMIT 11",args:[cursor,actor.role,actor.id]},
     imports:{sql:'SELECT * FROM import_batches WHERE id>? ORDER BY id LIMIT 11',args:[cursor]}
   };
   const query=queries[collection];if(!query)throw new HttpError(404,'List not found.');
   if(!owned&&['customers','invoices','team','imports'].includes(collection))return json({rows:[],next:null});
-  const result=await env.DB.prepare(query.sql).bind(...query.args).all<{id:string}>();const more=result.results.length>10,rows=result.results.slice(0,10);
-  return json({rows,next:more?rows[rows.length-1].id:null});
+  const result=await env.DB.prepare(query.sql).bind(...query.args).all<{id:string;position?:number}>();const more=result.results.length>10,rows=result.results.slice(0,10);
+  return json({rows,next:more?(collection==='shifts'||collection==='activity'?String(rows[9].position):rows[9].id):null});
 }
 
 export async function saveRecord(request: Request, env: Env, actor: Member, kind: string, recordId?: string) {

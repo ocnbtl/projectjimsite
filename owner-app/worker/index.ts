@@ -1,3 +1,4 @@
+import {clock} from './clock';
 import type {Env} from './env';
 import {accessSignOut} from './access';
 import {InputError,id} from '../shared/validation';
@@ -27,6 +28,7 @@ async function route(request:Request,env:Env):Promise<Response> {
     }
     return state(env,actor,url.searchParams.get('collection')||'jobs',url.searchParams.get('cursor')||'');
   }
+  if(request.method==='POST' && (path==='/api/clock/in'||path==='/api/clock/out'))return clock(request,env,actor,path.endsWith('/in'));
   let match=path.match(/^\/api\/(customers|jobs|expenses|mileage|invoices)(?:\/([\w-]+))?$/);
   if(match && ((request.method==='POST'&&!match[2]) || (request.method==='PUT'&&match[2])))return saveRecord(request,env,actor,match[1],match[2]?id(match[2]):undefined);
   match=path.match(/^\/api\/jobs\/([\w-]+)\/(assignments|notes)$/);

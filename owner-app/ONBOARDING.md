@@ -1,6 +1,6 @@
 # MCC Office quick tour
 
-After sign-in, select **Quick tour** from the sidebar or the phone menu to return to Today and replay the four tips. Skip, Escape and Done remember dismissal in this browser for the current role. No identity, record data or usage events are stored by the tour. A different browser, cleared storage or a change of role can trigger the tour again. If browser storage is blocked, dismissal still works for the current session.
+After sign-in, select **Quick tour** from the sidebar or the phone menu to return to Today and replay the four owner tips or five crew tips. Open New job exits the tour and opens the customer or job form without saving anything. Skip, Escape and Done remember dismissal in this browser for the current role. No identity, record data or usage events are stored by the tour. A different browser, cleared storage or a change of role can trigger the tour again. If browser storage is blocked, dismissal still works for the current session.
 
 ## Design choices
 

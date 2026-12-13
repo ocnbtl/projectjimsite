@@ -40,6 +40,10 @@ test('monthly totals use invoice dates and exclude voids, while outstanding cove
     [expenses[1]],
   );
   assert.deepEqual(
+    expenses.filter((r) => included(r, 'reviewed')),
+    [expenses[0]],
+  );
+  assert.deepEqual(
     expenses.filter((r) => included(r, 'void')),
     [expenses[2]],
   );
