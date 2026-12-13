@@ -6,8 +6,6 @@ export type AdminAccount = {
   active: number;
   linked: number;
   created_at: string;
-  eventId: string | null;
-  lastAction: string | null;
   assigned: number;
   started: number | null;
 };
@@ -19,6 +17,7 @@ export type AdminEvent = {
   created_at: string;
 };
 export type AdminSummary = {
+  crewKeyAvailable: boolean;
   accounts: AdminAccount[];
   events: AdminEvent[];
   health: {
@@ -33,9 +32,6 @@ export type AdminSummary = {
   dashboardUrl: string;
 };
 
-export function needsCheck(member: AdminAccount) {
-  if (member.role !== 'crew') return false;
-  if (!member.active) return member.lastAction !== 'Confirmed Cloudflare removal';
-  if (member.lastAction === 'Restored crew access') return true;
-  return !member.linked && member.lastAction !== 'Confirmed Cloudflare listing';
+export function awaitingLogin(member: AdminAccount) {
+  return member.role === 'crew' && !!member.active && !member.linked;
 }

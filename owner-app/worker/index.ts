@@ -1,3 +1,4 @@
+export { CrewEligibility } from './eligibility';
 import {administration,isOperator} from './admin';
 import {clock} from './clock';
 import type {Env} from './env';

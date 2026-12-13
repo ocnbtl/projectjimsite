@@ -56,16 +56,14 @@ and denial of anonymous/unapproved/crew access. No real email-code delivery was 
 ## Crew onboarding and offboarding
 
 1. Jim adds the person's own email and name in Team. Personal email works.
-2. Administrator adds that exact address to an MCC crew-only Cloudflare policy.
-   Do not add a whole email domain or Everyone. The app database still enforces crew role.
+2. The MCC Office active crew policy checks the active roster during login. No separate Cloudflare edit is needed. See OPERATIONS.md for the verifier and rollback.
 3. Crew enters their email and the code delivered by Cloudflare; app permissions show
    assigned jobs and their own submissions only. This form does not send invitations.
-4. Disable in Team at job end, remove from the MCC Access allowlist and revoke their
-   Cloudflare session. Disabling blocks new private requests immediately; it cannot
+4. Disable in Team at job end. Disabling blocks new private requests immediately; it cannot
    retract data already viewed or downloaded. Restoring requires a new signed token.
 5. No email: Jim records their work, or they create their own mailbox. Never share codes.
 
-## Verified Access configuration (October 9, 2026)
+## Historical Access configuration (October 9, 2026, prior to crew automation)
 
 - Application: MCC Office, `6b3c6c97-eef6-44ea-8202-0271bd1f276f`.
 - Hostname: `office.masonrycolorcorrections.com` only; custom domain and TLS deployed.

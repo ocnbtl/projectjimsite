@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mcc-office-crew",
+  "main": "worker/crew-gate.ts",
+  "compatibility_date": "2026-10-08",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [
+    {
+      "binding": "OFFICE",
+      "service": "mcc-office",
+      "entrypoint": "CrewEligibility"
+    }
+  ],
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "https://green-wildflower-f89d.cloudflareaccess.com"
+  },
+  "observability": {
+    "enabled": false
+  }
+}

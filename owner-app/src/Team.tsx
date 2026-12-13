@@ -35,7 +35,7 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
       await onReload();
       setAdding(false);
       setMessage(
-        'Profile created. Ocean can now see the email in Admin. Wait for Cloudflare approval before asking them to sign in.',
+        'Crew member added. Share the office link so they can request a code at the email you entered.',
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create account.');
@@ -73,7 +73,11 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
         </button>
       </div>
       <ErrorText message={error} />
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status">
+          {message} <strong>{window.location.origin}</strong>
+        </p>
+      )}
       <div className="record-list">
         {state.team.map((u) => (
           <div className="record-row" key={u.id}>
@@ -116,7 +120,8 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
               <input name="email" type="email" autoComplete="off" required maxLength={254} />
             </Field>
             <p className="muted">
-              Ocean will see this address in Admin for Cloudflare approval. Once approved, they can sign in with an email code. No invitation is sent automatically.
+              Double-check the email. Once you save, this person can sign in with a code at that address. No
+              invitation is sent.
             </p>
             <ErrorText message={error} />
             <div className="form-actions">
@@ -137,8 +142,8 @@ export function Team({ state, onReload }: { state: State; onReload: () => Promis
         >
           <p>
             {confirm.active
-              ? 'This immediately blocks dashboard requests. Their job history and submissions are kept. The administrator should also remove their Cloudflare approval.'
-              : 'This restores dashboard permission. Cloudflare approval is also required, and the person must sign in again.'}
+              ? 'This immediately blocks dashboard requests. Their job history and submissions are kept.'
+              : 'This restores dashboard permission. Ask them to sign in again with their email code.'}
           </p>
           <ErrorText message={error} />
           <div className="form-actions">

@@ -16,7 +16,7 @@ import {
   Activity,
   UserRound,
 } from 'lucide-react';
-import { needsCheck, type AdminAccount, type AdminSummary } from '../shared/admin';
+import { awaitingLogin, type AdminAccount, type AdminSummary } from '../shared/admin';
 import { Brand, Modal, Form, Field, ErrorText } from './ui';
 import { api, post } from './api';
 import type { Person } from './types';
@@ -31,15 +31,7 @@ const date = (iso: string) =>
     minute: '2-digit',
   });
 const status = (u: AdminAccount) =>
-  needsCheck(u)
-    ? u.active
-      ? 'Check approval'
-      : 'Check removal'
-    : !u.active
-      ? 'Disabled'
-      : u.linked
-        ? 'Has signed in'
-        : 'First sign-in pending';
+  !u.active ? 'Disabled' : u.linked ? 'Has signed in' : 'First sign-in pending';
 const mb = (n: number) => Number((n / 1048576).toFixed(1)).toLocaleString();
 export default function Admin({ me, error, signOut, openOffice }: Props) {
   const [data, setData] = useState<AdminSummary>(),
@@ -92,11 +84,11 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
   const list = data?.accounts ?? [],
     u = list.find((person) => person.id === selected),
     active = list.filter((p) => p.active).length,
-    checks = list.filter(needsCheck).length,
+    checks = list.filter(awaitingLogin).length,
     h = data?.health;
   const rows = list
-    .filter((p) => filter === 'Everyone' || (filter === 'Disabled' ? !p.active : needsCheck(p)))
-    .sort((a, b) => Number(needsCheck(b)) - Number(needsCheck(a)));
+    .filter((p) => filter === 'Everyone' || (filter === 'Disabled' ? !p.active : awaitingLogin(p)))
+    .sort((a, b) => Number(awaitingLogin(b)) - Number(awaitingLogin(a)));
   return (
     <div className="adm">
       <header>
@@ -178,13 +170,20 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                   </button>
                 </div>
                 <p>
-                  Jim adds people in Team. You approve their email in Cloudflare and mark it checked here.
+                  Crew access follows the Team list automatically. Each person signs in with a code sent to
+                  their own email.
                 </p>
+                {!data.crewKeyAvailable && (
+                  <p className="error" role="alert">
+                    Couldn’t verify the crew sign-in service. Refresh before asking new crew members to sign
+                    in. Owner access is separate.
+                  </p>
+                )}
                 <div className="adm-filters">
-                  {['Everyone', 'To check', 'Disabled'].map((label) => (
+                  {['Everyone', 'First login', 'Disabled'].map((label) => (
                     <button key={label} onClick={() => setFilter(label)} aria-pressed={label === filter}>
                       {label}
-                      {label === 'To check' && <b>{checks}</b>}
+                      {label === 'First login' && <b>{checks}</b>}
                     </button>
                   ))}
                 </div>
@@ -206,7 +205,7 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                     </span>
                     <span
                       className={
-                        'adm-state ' + (needsCheck(p) ? 'review' : p.active && p.linked ? 'checked' : '')
+                        'adm-state ' + (awaitingLogin(p) ? 'review' : p.active && p.linked ? 'checked' : '')
                       }
                     >
                       {status(p)}
@@ -216,7 +215,9 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                 ))}
                 {!rows.length && (
                   <p className="adm-empty">
-                    {filter === 'Disabled' ? 'No disabled accounts.' : 'No emails waiting for review.'}
+                    {filter === 'Disabled'
+                      ? 'No disabled accounts.'
+                      : 'Everyone on the active crew has signed in.'}
                   </p>
                 )}
                 <a className="adm-out" target="_blank" rel="noopener noreferrer" href={data.dashboardUrl}>
@@ -259,14 +260,17 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                 save(
                   'team',
                   { name: f.get('name'), email: f.get('email') },
-                  'Crew profile added. Check their email in Cloudflare before they sign in.',
+                  'Crew member added. Share the office link so they can request a sign-in code.',
                 )
               }
             >
               <Field label="Full name">
                 <input name="name" maxLength={120} required />
               </Field>
-              <Field label="Sign-in email" hint="Use the same address in Cloudflare. No invitation is sent.">
+              <Field
+                label="Sign-in email"
+                hint="Check this address carefully. It grants crew access as soon as you save."
+              >
                 <input type="email" name="email" maxLength={254} required autoComplete="off" />
               </Field>
               <ErrorText message={issue} />
@@ -309,8 +313,8 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                   <h3>{u.active ? 'Disable' : 'Restore'} office access?</h3>
                   <p>
                     {u.active
-                      ? 'New office requests will be blocked immediately. Job history stays intact. Remove this email from Cloudflare too.'
-                      : 'They’ll need Cloudflare approval and a new sign-in. Their previous assignments stay in place.'}
+                      ? 'New office requests will be blocked immediately. Job history stays intact. They won’t be able to sign back in.'
+                      : 'They’ll need to sign in again with their email code. Their previous assignments stay in place.'}
                   </p>
                   <div className="form-actions">
                     <button disabled={busy} onClick={() => setConfirm(false)}>
@@ -324,8 +328,8 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                           'team/' + u.id + '/access',
                           { active: u.active ? 0 : 1 },
                           u.active
-                            ? 'Office access disabled. Check removal in Cloudflare.'
-                            : 'Office access restored. Recheck Cloudflare approval.',
+                            ? 'Crew access disabled.'
+                            : 'Crew access restored. Ask them to sign in again.',
                         )
                       }
                     >
@@ -344,43 +348,28 @@ export default function Admin({ me, error, signOut, openOffice }: Props) {
                       : ''}
                   </p>
                   <div className="adm-check">
-                    <h3>Cloudflare {u.active ? 'approval' : 'removal'}</h3>
+                    <h3>{u.active ? 'Automatic sign-in approval' : 'Sign-in blocked'}</h3>
                     <p>
-                      Open Zero Trust → Access controls → Policies → <b>MCC owners only</b>.{' '}
                       {u.active
-                        ? 'Add this exact email under Include → Emails'
-                        : 'Remove just this email from the list'}{' '}
-                      and save. The policy name doesn’t change their crew role.
+                        ? 'Cloudflare checks this email against the active crew list when they sign in. No separate approval or invitation is needed.'
+                        : 'This person can no longer use the office. Restoring access keeps their history and requires a fresh sign-in.'}
                     </p>
-                    <a className="adm-out" href={data.dashboardUrl} target="_blank" rel="noopener noreferrer">
-                      Open Cloudflare <ExternalLink size={16} />
-                    </a>
-                    {needsCheck(u) ? (
-                      <Form
-                        onSubmit={() =>
-                          save(
-                            'admin',
-                            { user_id: u.id, event_id: u.eventId, active: u.active },
-                            'Manual Cloudflare check recorded.',
-                          )
-                        }
+                    {u.active === 1 && (
+                      <button
+                        className="adm-out"
+                        onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(window.location.origin + '/');
+                            setMessage('Office link copied.');
+                          } catch {
+                            setIssue('Share ' + window.location.origin);
+                          }
+                        }}
                       >
-                        <label>
-                          <input type="checkbox" required /> I verified this email is{' '}
-                          {u.active ? 'listed' : 'removed'} in Cloudflare.
-                        </label>
-                        <button className="primary" disabled={busy}>
-                          Record check
-                        </button>
-                      </Form>
-                    ) : (
-                      <small>
-                        {u.lastAction?.startsWith('Confirmed')
-                          ? 'Manual check recorded.'
-                          : 'Previously signed in.'}{' '}
-                        Cloudflare changes aren’t synced here.
-                      </small>
+                        Copy office link <Copy size={16} />
+                      </button>
                     )}
+                    {message && <small role="status">{message}</small>}
                   </div>
                   <button disabled={busy || (!u.active && active >= 10)} onClick={() => setConfirm(true)}>
                     {u.active

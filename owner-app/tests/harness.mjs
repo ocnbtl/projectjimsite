@@ -5,11 +5,12 @@ import {randomUUID} from 'node:crypto';
 import {generateKeyPair,exportJWK,SignJWT} from 'jose';
 import {loadState} from '../src/load-state.ts';
 const root=resolve(import.meta.dirname,'..');
-export async function harness(){
+export async function harness({gate=false,healthy=false}={}){
+  const gateKey=gate?await generateKeyPair('RS256',{extractable:true}):null;
   const issuer='https://mcc-test.cloudflareaccess.com',audience='synthetic-mcc-office-audience',keys=await generateKeyPair('RS256');
   const publicKey={...await exportJWK(keys.publicKey),kid:'synthetic-key',use:'sig',alg:'RS256'};
   const mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'office-test',modules:true,scriptPath:resolve(root,'.test-output/index.js'),compatibilityDate:'2026-10-08',compatibilityFlags:['nodejs_compat'],d1Databases:['DB'],
-    outboundService:async request=>request.url===issuer+'/cdn-cgi/access/certs'?Response.json({keys:[publicKey]}):new Response('No external network in tests',{status:503}),
+    outboundService:async request=>healthy&&request.url==='https://mcc-office-crew.oceanx1400.workers.dev/keys'?Response.json({keys:[{kty:'RSA',n:'fake',kid:'test'}]}):request.url===issuer+'/cdn-cgi/access/certs'?Response.json({keys:[publicKey]}):new Response('No external network in tests',{status:503}),
     bindings:{APP_ORIGIN:'http://localhost:8787',ENVIRONMENT:'local',ACCESS_TEAM_DOMAIN:issuer,ACCESS_AUD:audience},
     serviceBindings:{ASSETS:async request=>{
       const url=new URL(request.url);let path=resolve(root,'dist','.'+url.pathname);
@@ -18,7 +19,12 @@ export async function harness(){
       let content;try{content=await readFile(path);}catch{path=resolve(root,'dist','index.html');content=await readFile(path);}
       return new Response(content,{headers:{'Content-Type':extname(path)==='.js'?'text/javascript':extname(path)==='.woff2'?'font/woff2':extname(path)==='.css'?'text/css':'text/html'}});
     }}
-  }]}));
+  },...(gate?[{
+    name:'crew-test',modules:true,scriptPath:resolve(root,'.test-output/crew/crew-gate.js'),compatibilityDate:'2026-10-08',compatibilityFlags:['nodejs_compat'],
+    outboundService:async request=>request.url===issuer+'/cdn-cgi/access/certs'?Response.json({keys:[publicKey]}):new Response(null,{status:503}),
+    bindings:{ACCESS_TEAM_DOMAIN:issuer,CREW_SIGNING_KEY:JSON.stringify(await exportJWK(gateKey.privateKey))},
+    serviceBindings:{OFFICE:{name:'office-test',entrypoint:'CrewEligibility'}}
+  }]:[])]}));
   const db=await mf.getD1Database('DB');
   try{for(const file of (await readdir(resolve(root,'migrations'))).filter(f=>f.endsWith('.sql')).sort())await db.exec((await readFile(resolve(root,'migrations',file),'utf8')).split('\n').filter(line=>!line.trimStart().startsWith('--')).join('\n'));}
   catch(error){await mf.dispose();throw error;}

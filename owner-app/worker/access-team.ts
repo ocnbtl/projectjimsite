@@ -8,7 +8,7 @@ export async function createCrew(request:Request,env:Env,actor:Member){
     env.DB.prepare('INSERT INTO user(id,name,email,emailVerified,createdAt,updatedAt) VALUES(?,?,?,0,?,?)').bind(userId,name,address,now,now),
     env.DB.prepare("INSERT INTO members(user_id,role) VALUES(?,'crew')").bind(userId),audit(env,actor,'Added crew member',userId)
   ]);
-  return json({id:userId,requiresAccessApproval:true},201);
+  return json({id:userId,requiresAccessApproval:false},201);
 }
 export async function changeAccess(request:Request,env:Env,actor:Member,userId:string){
   owner(actor);fresh(actor);const input=await body(request),active=integer(input.active,'Access',0,1);

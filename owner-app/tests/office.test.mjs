@@ -35,7 +35,7 @@ test('real Worker + D1 + signed Cloudflare Access workflow and authorization',as
       assert.equal((await request(`customers/${customerId}`,{method:'PUT',cookie,data:edit})).status,200);
       assert.equal((await request(`customers/${customerId}`,{method:'PUT',cookie,data:edit})).status,409);
     });
-    async function crew(email,name){const res=await send('team',{email,name});assert.equal(res.status,201);const data=await res.json();assert.equal(data.requiresAccessApproval,true);assert.equal(data.setupLink,undefined);return {id:data.id,cookie:await h.login(email)};}
+    async function crew(email,name){const res=await send('team',{email,name});assert.equal(res.status,201);const data=await res.json();assert.equal(data.requiresAccessApproval,false);assert.equal(data.setupLink,undefined);return {id:data.id,cookie:await h.login(email)};}
     await t.test('explicit crew approvals, personal emails, and permissions enforced',async()=>{
       const a=await crew('crew-a@gmail.com','QA Crew A');crewId=a.id;crewCookie=a.cookie;
       const b=await crew('crew-b@outlook.com','QA Crew B');secondCookie=b.cookie;

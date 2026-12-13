@@ -18,7 +18,7 @@ Synthetic restore verified October 9, 2026: 210 expenses, nine receipt photos, 4
 
 ## Capacity
 
-- Ten active app accounts maximum; separately maintain exact-email Cloudflare Access policies and account-wide Free seat usage.
+- Ten active app accounts maximum; maintain the separate exact-email owner policy and account-wide Free seat usage.
 - 512 KiB per compressed photo, 32 KiB per transfer. One unfinished upload per member; expires after one hour and is removed on a subsequent upload start. Existing saved photos are never auto-deleted.
 - 200 MiB saved-photo payload cap, with in-app warnings at 70% and 85%. Physical database size includes other tables and must be checked in D1; payload bytes are not total database size.
 - Ten records per list/export page. Three imported CSV rows per request. A full file is resumable, not one giant transaction.
@@ -35,15 +35,17 @@ For a broken application release, roll back to its preceding Worker version with
 
 Observe the first real owner session and receipt save, then review aggregate errors/CPU/requests after the first working day. Ocean owns investigation and reports actionable problems to Jim. No recurring monitoring automation has been created. Worker request logging is off to avoid retaining auth headers or private URLs; use aggregate metrics, structured in-app activity, and sanitized diagnostics. Never log receipts, financial fields, JWTs, cookies, codes, or raw request headers.
 
-Disable departed crew in Team immediately, then remove their exact Access allowlist entry and revoke sessions in Cloudflare. Already viewed/downloaded information cannot be retracted. Keep private backups; do not use public file links for financial records.
+Disable departed crew in Team immediately. For a compromised mailbox also revoke Cloudflare sessions. Already viewed/downloaded information cannot be retracted. Keep private backups; do not use public file links for financial records.
 
 ## Office admin
 
 The designated MCC administrator lands on Office admin after a verified Cloudflare login with active owner membership. Other owners and crew keep their normal home. Open office switches to the operator’s existing owner view. It never impersonates another member.
 
-1. Add the person under Team or People & access. No invitation is sent.
-2. In Zero Trust → Access controls → Policies → MCC owners only, edit the Include emails. Add only their exact address. Preserve existing entries and avoid domain-wide rules.
-3. After saving, record the manual check in Office admin. This records an activity entry only. “Has signed in” means an identity has previously been linked. It does not indicate current presence or guarantee that the Cloudflare list is still current.
-4. For departures disable office access first, then remove the email in Cloudflare and record the check. Restoring office access requires a new sign-in and another check.
+1. Add the person under Team or People & access. Confirm the address carefully before saving. Share the office URL. No invitation is sent.
+2. Cloudflare checks the email with MCC Office active crew at login. The only Include is External Evaluation. Require the MCC one-time PIN provider. Never add Everyone or a whole domain. Keep the separate owner policy unchanged.
+3. First login shows active crew who have never signed into Office. A previous login does not indicate presence. Refresh checks whether the verifier’s public key is available. It cannot confirm mail delivery.
+4. Disable access in Team to block new Office API requests immediately. Restoring requires a fresh token. Account changes require an owner sign-in within the last 15 minutes.
 
-Account changes and check confirmations require a sign-in within the last 15 minutes. No policy write token or database migration is required.
+The dedicated mcc-office-crew Worker accepts signed Access evaluation requests at /evaluate and serves the public JWK at /keys. Its only Office binding is the read-only CrewEligibility method. No policy write token, shared login or database migration is required. Keep CREW_SIGNING_KEY as a Worker secret. Deploy the Office named entrypoint before the verifier. Test both before attaching the crew policy to MCC Office only.
+
+Rollback by detaching only MCC Office active crew, preserving MCC owners only. Revert the office Worker to the previous version and confirm owner sign-in. No D1 restore. If crew access is required during rollback, use individual verified email approvals separately.
