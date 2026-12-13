@@ -15,5 +15,7 @@ export const clientTestimonials = [{
 }, {
   name: "Kimberly",
   company: "Custom Homes by SDC LLC",
+  companyProfileName: "Custom Homes by SDC LLC (SDC Custom Homes & Remodeling)",
+  companyProfileUrl: "https://www.google.com/maps/place/SDC+Custom+Homes+%26+Remodeling/data=!4m7!3m6!1s0x8840de1033b95555:0x600f8dcbfb250153!8m2!3d39.2339205!4d-83.9191106!16s%2Fg%2F11rxhzzpct!19sChIJVVW5MxDeQIgRUwEl-8uND2A",
   quote: "My experience with James of MCC Masonry Color Corrections LLC. It was a wonderful experience! I had no idea about this craft before needing his services. He is an artist that brings about excellent results. He was prompt, friendly and very meticulous. If I ever need mortar dyed and color matched in the future I will hire James of MCC again and refer him to anyone asking about him. Thanks, 😊",
 }];

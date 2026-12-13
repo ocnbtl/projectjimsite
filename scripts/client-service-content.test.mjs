@@ -23,7 +23,7 @@ test('approved client message and exact company profile appear in HTML and Markd
     assert.match(view, /If I ever need mortar dyed and color matched in the future I will hire James of MCC again/);
     assert.match(view, /Kimberly/);
     assert.match(view, /Custom Homes by SDC LLC/);
-    assert.doesNotMatch(view, /\[Custom Homes by SDC LLC\]\(undefined\)/);
+    assert.match(view, /ChIJVVW5MxDeQIgRUwEl-8uND2A/);
   }
   assert.match(text, /<blockquote>/);
   assert.match(text, /rel="noopener noreferrer"/);
