@@ -93,7 +93,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
       go: () => money({ tab: 'expenses', month }),
     },
     {
-      icon: 'mail',
+      icon: 'invoice',
       name: 'Outstanding',
       amount: dollars(due),
       info: unpaid + ' unpaid ' + (unpaid === 1 ? 'invoice' : 'invoices'),
@@ -124,15 +124,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
         <section className="panel schedule">
           <div className="split">
             <div className="schedule-head">
-              {scheduled.length > 0 && (
-                <strong aria-hidden="true">
-                  {Math.round(
-                    (scheduled.filter((j) => j.status === 'in_progress').length * 100) / scheduled.length,
-                  )}
-                  %
-                </strong>
-              )}
-              <div>
+              <div key={day} className="schedule-date">
                 <h2>
                   {day === today
                     ? 'Today’s schedule'
@@ -153,7 +145,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
               View jobs <Icon name="arrow" size={17} />
             </button>
           </div>
-          <div className="week">
+          <div className="week" data-guide="week">
             <button aria-label="Previous week" onClick={() => pick(shift(-7))}>
               <Icon name="back" size={17} />
             </button>
@@ -200,13 +192,13 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
           )}
         </section>
         {owner && (
-          <section className="panel attention">
+          <section className="panel attention" data-guide="review">
             <h2>Needs attention</h2>
             {(
               [
                 ['file', 'Expenses to review', review, 'review'],
                 ['camera', 'Missing receipts', missing, 'missing'],
-                ['mail', 'Unpaid invoices', unpaid, 'unpaid'],
+                ['invoice', 'Unpaid invoices', unpaid, 'unpaid'],
               ] as const
             ).map(([icon, label, count, filter]) => (
               <button
@@ -215,7 +207,7 @@ export function Today({ state, today, day, pick, open, jobs, money, edit }: Prop
               >
                 <Icon name={icon} />
                 {label}
-                <strong>{count}</strong>
+                <strong className={count ? 'pending' : undefined}>{count}</strong>
                 <Icon name="next" size={17} />
               </button>
             ))}

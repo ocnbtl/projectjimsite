@@ -10,6 +10,7 @@ import { Money } from './Money';
 import { Team } from './Team';
 import { Settings } from './Settings';
 import { Brand, Icon, Empty, ErrorText } from './ui';
+import { Walkthrough } from './Walkthrough';
 import { Today } from './Today';
 import { today, dayOf, words, type MoneyView } from './types';
 import '@fontsource-variable/inter/index.css';
@@ -23,6 +24,7 @@ export function App() {
     [selected, setSelected] = useState<string | null>(null),
     [editor, setEditor] = useState<Editor | null>(null),
     [receipt, setReceipt] = useState<Row | null>(null),
+    [tour, setTour] = useState<'auto' | 'replay' | 'closed'>('auto'),
     [menu, setMenu] = useState(false),
     [customerQuery, setCustomerQuery] = useState('');
   const [view, setView] = useState<MoneyView>({ tab: 'expenses' }),
@@ -181,6 +183,15 @@ export function App() {
         </nav>
         <div className="sidebar-bottom">
           <button
+            onClick={() => {
+              navigate('Today');
+              setTour('replay');
+            }}
+          >
+            <Icon name="tour" />
+            Quick tour
+          </button>
+          <button
             aria-current={page === 'Settings' ? 'page' : undefined}
             onClick={() => navigate('Settings')}
           >
@@ -204,10 +215,10 @@ export function App() {
           </div>
         </div>
       </aside>
-      <main id="main" className="workspace">
+      <main key={page} id="main" className="workspace">
         <header className="page-head">
           <div>
-            <h1>{page}</h1>
+            <h1 tabIndex={-1}>{page}</h1>
             {page === 'Today' && (
               <p>
                 {dayOf(now).toLocaleDateString('en-US', {
@@ -221,16 +232,22 @@ export function App() {
           </div>
           {['Today', 'Jobs'].includes(page) && (
             <div className="header-actions">
-              <button onClick={() => edit({ kind: 'mileage', jobId: selected ?? undefined })}>
+              <button
+                data-guide="mileage"
+                onClick={() => edit({ kind: 'mileage', jobId: selected ?? undefined })}
+              >
                 <Icon name="car" />
                 Log mileage
               </button>
-              <button onClick={() => edit({ kind: 'expenses', jobId: selected ?? undefined })}>
+              <button
+                data-guide="expense"
+                onClick={() => edit({ kind: 'expenses', jobId: selected ?? undefined })}
+              >
                 <Icon name="receipt" />
                 Add expense
               </button>
               {owner && (
-                <button className="primary" onClick={() => edit({ kind: 'jobs' })}>
+                <button data-guide="job" className="primary" onClick={() => edit({ kind: 'jobs' })}>
                   <Icon name="plus" />
                   New job
                 </button>
@@ -371,7 +388,7 @@ export function App() {
         )}
         {page === 'Settings' && <Settings state={state} />}
         {!owner && page === 'Today' && (
-          <section className="activity">
+          <section data-guide="recent" className="activity">
             <h2>Your recent expenses</h2>
             {state.expenses.length ? (
               state.expenses.slice(0, 10).map((e) => (
@@ -393,6 +410,9 @@ export function App() {
           </section>
         )}
       </main>
+      {tour !== 'closed' && page === 'Today' && (
+        <Walkthrough key={tour} owner={owner} replay={tour === 'replay'} onClose={() => setTour('closed')} />
+      )}
       {editor && (
         <RecordEditor
           reload={reload}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useId, type ReactNode, type FormEvent } from 'react';
 import {
   CalendarDays,
+  Compass,
+  FileClock,
   HardHat,
   ContactRound,
   Users,
@@ -24,6 +26,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 const icons: Record<string, LucideIcon> = {
+  tour: Compass,
+  invoice: FileClock,
   Today: CalendarDays,
   Jobs: HardHat,
   Customers: ContactRound,
@@ -53,16 +57,16 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
 export function Brand() {
   return (
     <div className="wordmark">
-      <svg width="48" height="40" viewBox="0 0 48 40" fill="currentColor" aria-hidden="true">
-        {[
-          [0, 27, 23],
-          [25, 27, 23],
-          [10, 14, 23],
-          [35, 14, 13],
-          [24, 1, 24],
-        ].map(([x, y, width]) => (
-          <rect key={x} x={x} y={y} width={width} height="11" rx="1.4" />
-        ))}
+      <svg width="46" height="48" viewBox="0 0 46 48" fill="none" aria-hidden="true">
+        <path d="M23 1 44 11 23 21 2 11Z" fill="#f9b48e" />
+        <path
+          d="M2 13.6 13 18.8V29L2 23.8ZM15 19.8 22 23.1V33.3L15 30ZM2 26.2 8.7 29.4V40L2 36.8ZM10.8 30.4 22 35.7V46.3L10.8 41Z"
+          fill="#ed784e"
+        />
+        <path
+          d="M24 23.1 35 17.9V28.1L24 33.3ZM37 16.9 44 13.6V23.8L37 27.1ZM24 35.7 30.7 32.5V43.1L24 46.3ZM32.8 31.5 44 26.2V36.8L32.8 42.1Z"
+          fill="#ba432a"
+        />
       </svg>
       <span>
         MCC <b>Office</b>
