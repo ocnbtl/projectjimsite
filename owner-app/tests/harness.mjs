@@ -16,7 +16,7 @@ export async function harness(){
       const assetRelative=relative(resolve(root,'dist'),path);
       if(assetRelative.startsWith('..')||isAbsolute(assetRelative))path=resolve(root,'dist','index.html');
       let content;try{content=await readFile(path);}catch{path=resolve(root,'dist','index.html');content=await readFile(path);}
-      return new Response(content,{headers:{'Content-Type':extname(path)==='.js'?'text/javascript':extname(path)==='.css'?'text/css':'text/html'}});
+      return new Response(content,{headers:{'Content-Type':extname(path)==='.js'?'text/javascript':extname(path)==='.woff2'?'font/woff2':extname(path)==='.css'?'text/css':'text/html'}});
     }}
   }]}));
   const db=await mf.getD1Database('DB');
