@@ -38,8 +38,8 @@ export function AnalyticsProvider() {
       const source_section = element?.closest("header") ? "header" : element?.closest("footer") ? "footer" : "content";
       if (/^tel:/i.test(href)) captureAnalyticsEvent("phone_link_clicked", { source_section });
       else if (/^mailto:/i.test(href)) captureAnalyticsEvent("email_link_clicked", { source_section });
-      else if (element?.getAttribute("data-analytics-cta")) captureAnalyticsEvent("estimate_cta_clicked", {
-        source_section, placement: element.getAttribute("data-analytics-cta") ?? "",
+      else if (element instanceof HTMLAnchorElement && element.href === window.location.origin + "/contact") captureAnalyticsEvent("estimate_cta_clicked", {
+        source_section, placement: element.getAttribute("data-analytics-cta") ?? "contact_link",
         service_id: element.getAttribute("data-analytics-service") ?? "",
       });
       else if (element?.getAttribute("data-analytics-service")) captureAnalyticsEvent("service_link_clicked", {

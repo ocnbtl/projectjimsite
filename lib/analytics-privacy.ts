@@ -71,7 +71,7 @@ export function safeActivityProperties(event: string, input: Properties = {}): P
       choice("project_id", ["01", "02", "03", "04", "05"]);
       number("before_visibility_percent", 100); break;
     case "estimate_cta_clicked":
-      choice("placement", ["navigation", "hero", "page_intro", "service", "closing"]);
+      choice("placement", ["navigation", "hero", "page_intro", "service", "closing", "contact_link"]);
       choice("service_id", ["01", "02", "03", "04", "05"]); break;
     case "service_link_clicked":
       choice("service_id", ["01", "02", "03", "04", "05", "staining", "overview"]); break;
