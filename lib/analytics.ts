@@ -121,7 +121,16 @@ export function initializeAnalytics() {
       recordBody: false,
       recordCrossOriginIframes: false,
       recordHeaders: false,
-      maskCapturedNetworkRequestFn: () => null,
+      maskCapturedNetworkRequestFn: (entry) => {
+        // The recorder also checks page metadata as { name } before writing its
+        // viewport. Actual network entries must still be discarded in full.
+        if (!entry || typeof entry !== "object" || Reflect.ownKeys(entry).length !== 1 || !Object.hasOwn(entry, "name")
+          || !isAnalyticsRuntimeAllowed() || !getPrivacyPreferences().replay) return null;
+        const page = window.location.origin + window.location.pathname;
+        if (entry.name !== page || window.location.href !== page) return null;
+        // Reconstruct only the approved page marker. Never forward request fields.
+        return { name: page } as typeof entry;
+      },
       maskNetworkRequestFn: () => null,
     },
   });
