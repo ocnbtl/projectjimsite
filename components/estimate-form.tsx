@@ -4,7 +4,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { business } from "@/content/site";
-import { captureAnalyticsEvent } from "@/lib/analytics";
+import { inquiryHeaders } from "@/lib/inquiry-match";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { PropertyTypeSelect } from "@/components/property-type-select";
 import styles from "./estimate-form.module.css";
@@ -53,7 +53,6 @@ export function EstimateForm() {
   const [status, setStatus] = useState<FormStatus>({ kind: "idle", message: "" });
   const [selectedPhotos, setSelectedPhotos] = useState<string[]>([]);
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
-  const formStarted = useRef(false);
   const submitting = useRef(false);
   const submissionId = useRef<string | null>(null);
   const validationReported = useRef(false);
@@ -63,20 +62,13 @@ export function EstimateForm() {
     if (status.kind === "success") confirmationRef.current?.focus();
   }, [status.kind]);
 
-  function reportFailure(reason: string, message?: string) {
-    if (message) setStatus({ kind: "error", message });
-    captureAnalyticsEvent("consultation_request_failed", { failure_reason: reason });
-  }
-
-  function handleFormStart() {
-    if (formStarted.current) return;
-    formStarted.current = captureAnalyticsEvent("consultation_form_started");
+  function reportFailure(message: string) {
+    setStatus({ kind: "error", message });
   }
 
   function handleFormChange() {
     submissionId.current = null;
     validationReported.current = false;
-    handleFormStart();
   }
 
   function handlePhotos(event: ChangeEvent<HTMLInputElement>) {
@@ -86,26 +78,24 @@ export function EstimateForm() {
     if (invalid) {
       event.currentTarget.value = "";
       setSelectedPhotos([]);
-      reportFailure("invalid_photo_type", "Please choose JPG, PNG, or WebP project photos.");
+      reportFailure("Please choose JPG, PNG, or WebP project photos.");
       return;
     }
 
     if (files.length > maxPhotoCount) {
       event.currentTarget.value = "";
       setSelectedPhotos([]);
-      reportFailure("too_many_photos", "Please choose no more than five photos.");
+      reportFailure("Please choose no more than five photos.");
       return;
     }
 
     setSelectedPhotos(files.map((file) => file.name));
     setStatus({ kind: "idle", message: "" });
-    captureAnalyticsEvent("consultation_photos_selected", { photo_count: files.length });
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current) return;
-    handleFormStart();
     const formElement = event.currentTarget;
     const source = new FormData(formElement);
     const photos = source
@@ -113,7 +103,7 @@ export function EstimateForm() {
       .filter((value): value is File => value instanceof File && value.size > 0);
 
     if (turnstileEnabled && !source.get("cf-turnstile-response")) {
-      reportFailure("security_check_missing", "Please complete the security check before sending your request.");
+      reportFailure("Please complete the security check before sending your request.");
       return;
     }
 
@@ -130,9 +120,6 @@ export function EstimateForm() {
           kind: "error",
           message: "Those photos are still too large to send together. Please choose fewer images.",
         });
-        captureAnalyticsEvent("consultation_request_failed", {
-          failure_reason: "photos_too_large",
-        });
         return;
       }
 
@@ -145,11 +132,7 @@ export function EstimateForm() {
       payload.set("submissionId", submissionId.current);
 
       requestAttempted = true;
-      captureAnalyticsEvent("consultation_submit_attempted", {
-        photo_count: preparedPhotos.length,
-        property_type: String(source.get("propertyType") ?? ""),
-      });
-      const response = await fetch("/api/consultation", { method: "POST", body: payload });
+      const response = await fetch("/api/consultation", { method: "POST", headers: inquiryHeaders(), body: payload });
       const result = (await response.json().catch(() => null)) as {
         accepted?: boolean;
         code?: string;
@@ -157,14 +140,7 @@ export function EstimateForm() {
       } | null;
 
       if (!response.ok || result?.accepted !== true) {
-        const reason = result?.code === "turnstile_verification_failed"
-          ? "security_check_failed"
-          : response.status === 400 ? "validation_error"
-          : response.status === 413 ? "photos_too_large"
-          : response.status === 415 ? "invalid_photo_type"
-          : response.status === 503 ? "delivery_unavailable"
-          : response.ok ? "invalid_response" : "delivery_error";
-        reportFailure(reason, response.ok
+        reportFailure(response.ok
           ? "We could not confirm your request. Please call us before trying again."
           : result?.message || "We could not send the request. Please call us instead.");
         return;
@@ -176,19 +152,11 @@ export function EstimateForm() {
         kind: "success",
         message: result?.message || "Your project request has been sent. We’ll be in touch.",
       });
-      captureAnalyticsEvent("consultation_request_submitted", {
-        photo_count: preparedPhotos.length,
-        property_type: String(source.get("propertyType") ?? ""),
-        confirmation: "email_provider_accepted",
-      });
     } catch {
       setStatus({
         kind: "error",
         message:
           "We could not confirm whether your request was sent. Please call (513) 612-8421 before trying again.",
-      });
-      captureAnalyticsEvent("consultation_request_failed", {
-        failure_reason: "network_or_preparation_error",
       });
     } finally {
       // Verification tokens are single-use, including when email delivery later fails.
@@ -233,7 +201,7 @@ export function EstimateForm() {
       onInvalidCapture={() => {
         if (validationReported.current) return;
         validationReported.current = true;
-        reportFailure("validation_error", "Please check the required fields and enter a valid email address.");
+        reportFailure("Please check the required fields and enter a valid email address.");
       }}
       onSubmit={handleSubmit}
       encType="multipart/form-data"

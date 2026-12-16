@@ -7,6 +7,8 @@ import { installAnalyticsNavigationGuard } from "./analytics-navigation";
 import { hasBrowserPrivacySignal, isAnalyticsRuntimeAllowed } from "./analytics-runtime";
 import { captureGoogleEvent, captureGooglePageview, initializeGoogleAnalytics, stopGoogleAnalytics } from "./google-analytics";
 
+import { publicVisitMatch, syncVisitMatch } from "./inquiry-match";
+
 let initialized = false;
 let posthog: PostHog | null = null;
 let sdkLoading: Promise<void> | undefined;
@@ -32,9 +34,10 @@ function getPostHogUiHost(ingestionHost: string) {
 
 export function initializeAnalytics() {
   if (typeof window === "undefined") return null;
-  if (!isAnalyticsRuntimeAllowed()) return null;
+  if (!isAnalyticsRuntimeAllowed(true)) return null;
   const choices = getPrivacyPreferences();
-  if (!Object.values(choices).some(Boolean)) return null;
+  const clean = isAnalyticsRuntimeAllowed();
+  if (!choices.analytics && (!clean || !Object.values(choices).some(Boolean))) return null;
   installAnalyticsTransportGuard();
   installAnalyticsNavigationGuard(() => {
     if (!initialized || !posthog) return;
@@ -42,7 +45,7 @@ export function initializeAnalytics() {
     posthog.set_config({ capture_heatmaps: false, disable_session_recording: true });
   });
   const mayCollect = () => getPrivacyPreferences().analytics && isAnalyticsRuntimeAllowed();
-  if (choices.analytics) {
+  if (choices.analytics && clean) {
     try { initializeGoogleAnalytics(mayCollect); } catch { /* Optional measurement must not break the website. */ }
   }
   // The SDK caches transport references at import time. Install the live
@@ -84,10 +87,10 @@ export function initializeAnalytics() {
     capture_pageleave: false,
     capture_dead_clicks: false,
     capture_exceptions: false,
-    capture_heatmaps: choices.heatmaps,
+    capture_heatmaps: clean && choices.heatmaps,
     capture_performance: false,
     disable_persistence: false,
-    disable_session_recording: !choices.replay,
+    disable_session_recording: !clean || !choices.replay,
     disable_surveys: true,
     disable_surveys_automatic_display: true,
     enable_recording_console_log: false,
@@ -99,7 +102,8 @@ export function initializeAnalytics() {
     person_profiles: "identified_only",
     sanitize_properties: (properties) => sanitizeAnalyticsProperties(properties),
     before_send: (event) => {
-      if (!isAnalyticsRuntimeAllowed()) return null;
+      const visual = ["$snapshot", "$heatmaps", "$$heatmap"].includes(event.event);
+      if (!isAnalyticsRuntimeAllowed(!visual)) return null;
       const permission = getPrivacyPreferences();
       if (event.event === "$snapshot" ? !permission.replay
         : ["$heatmaps", "$$heatmap"].includes(event.event) ? !permission.heatmaps : !permission.analytics) return null;
@@ -137,18 +141,21 @@ export function initializeAnalytics() {
 
   initialized = true;
   posthog.opt_in_capturing({ captureEventName: false });
-  if (choices.replay) posthog.startSessionRecording();
+  if (choices.replay && clean) posthog.startSessionRecording();
   return posthog;
 }
 
 export function syncAnalyticsPreferences() {
   const choices = getPrivacyPreferences();
+  syncVisitMatch();
   const allowed = isAnalyticsRuntimeAllowed();
-  if (!choices.analytics || !allowed) { stopGoogleAnalytics(); lastPage = ""; }
+  const measured = choices.analytics && isAnalyticsRuntimeAllowed(true);
+  if (!choices.analytics || !allowed) stopGoogleAnalytics();
+  if (!measured) lastPage = "";
   if (initialized && posthog) {
     if (!choices.replay || !allowed) posthog.stopSessionRecording();
     posthog.set_config({ capture_heatmaps: allowed && choices.heatmaps, disable_session_recording: !allowed || !choices.replay });
-    if (!allowed || !Object.values(choices).some(Boolean)) {
+    if ((!allowed && !measured) || !Object.values(choices).some(Boolean)) {
       posthog.opt_out_capturing();
       return;
     }
@@ -183,14 +190,20 @@ export function openAnalyticsPreferences() {
 
 export function captureAnalyticsPageview(pathname: string) {
   syncAnalyticsPreferences();
-  if (!getPrivacyPreferences().analytics || !isAnalyticsRuntimeAllowed()) return;
+  if (!getPrivacyPreferences().analytics || !isAnalyticsRuntimeAllowed(true)) return;
   try {
     const analytics = initializeAnalytics();
-    if (analytics && pathname === window.location.pathname && lastPage !== pathname) {
-      analytics.capture("$pageview", { $current_url: cleanAnalyticsUrl(window.location.href), ...safeCampaignProperties(window.location.search) });
-      lastPage = pathname;
+    const page = pathname + window.location.search;
+    if (analytics && pathname === window.location.pathname && lastPage !== page) {
+      analytics.capture("$pageview", {
+        $current_url: cleanAnalyticsUrl(window.location.href),
+        ...safeCampaignProperties(window.location.search),
+        ...publicVisitMatch(),
+      });
+      lastPage = page;
     }
   } catch { /* Measurement must not break navigation. */ }
+  if (!isAnalyticsRuntimeAllowed()) return;
   try { captureGooglePageview(pathname); } catch { /* Providers remain independent. */ }
 }
 
@@ -199,12 +212,13 @@ export function captureAnalyticsEvent(
   properties?: Record<string, string | number | boolean>,
 ) {
   const safeProperties = safeActivityProperties(eventName, properties);
-  if (!safeProperties || typeof window === "undefined" || getAnalyticsConsentStatus() !== "granted" || !isAnalyticsRuntimeAllowed()) return false;
+  if (!safeProperties || typeof window === "undefined" || getAnalyticsConsentStatus() !== "granted" || !isAnalyticsRuntimeAllowed(true)) return false;
   try {
     initializeAnalytics()?.capture(eventName, safeProperties);
   } catch {
     // Optional analytics must never interrupt an estimate request or its confirmation.
   }
+  if (!isAnalyticsRuntimeAllowed()) return true;
   try { captureGoogleEvent(eventName, safeProperties); } catch { /* Never interrupt a consultation. */ }
   return true;
 }

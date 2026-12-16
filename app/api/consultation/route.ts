@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import sharp from "sharp";
 
 export const runtime = "nodejs";
@@ -74,6 +74,54 @@ async function verifyTurnstileToken(token: string, secret: string) {
   } catch {
     return { status: "unavailable" as const };
   }
+}
+
+// This function receives no form, email, attachment, or client identity.
+// The existing browser permission is checked at submission. Gate again on
+// the production host, same origin and header privacy signals at the edge.
+function scheduleReceipt(request: Request, accepted: Response) {
+  const host = "masonrycolorcorrections.com";
+  const headers = request.headers;
+  const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  if (process.env.VERCEL_ENV !== "production" || process.env.NODE_ENV !== "production"
+    || !token || headers.get("host") !== host || headers.get("origin") !== "https://" + host
+    || headers.get("x-mcc-count") !== "permitted-v1" || headers.get("sec-gpc") === "1"
+    || ["1", "yes"].includes(headers.get("dnt") ?? "")
+    || (headers.has("sec-fetch-site") && headers.get("sec-fetch-site") !== "same-origin")) return;
+
+  const key = headers.get("x-mcc-visit") ?? "";
+  const matched = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(key);
+  const timestamp = new Date().toISOString();
+  // Run after the user receives confirmation. A receipt outage must never
+  // delay or change that result, trigger another email, or log the request.
+  after(async () => {
+    try {
+      const provider = await accepted.json();
+      if (typeof provider?.id !== "string"
+        || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(provider.id)) return;
+      // Stable event UUID for repeat acknowledgements of the same email.
+      // The provider's ID and submission ID never enter measurement.
+      const hash = createHash("sha256").update("mcc-accepted-v1:" + provider.id.toLowerCase()).digest();
+      hash[6] = (hash[6] & 15) | 64;
+      hash[8] = (hash[8] & 63) | 128;
+      const h = hash.toString("hex");
+      const uuid = [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20, 32)].join("-");
+      const result = await fetch("https://us.i.posthog.com/i/v0/e/", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        redirect: "error", signal: AbortSignal.timeout(2500),
+        body: JSON.stringify({
+          api_key: token, uuid, timestamp, event: "website_inquiry_accepted",
+          properties: {
+            distinct_id: "mcc-receipt-counts", $host: host, environment: "production",
+            acceptance_source: "resend", measurement_version: 1, is_test: false,
+            $process_person_profile: false, $geoip_disable: true,
+            ...(matched ? { mcc_visit: key } : {}),
+          },
+        }),
+      });
+      if (!result.ok) console.warn("Optional consultation count unavailable");
+    } catch { console.warn("Optional consultation count unavailable"); }
+  });
 }
 
 export async function POST(request: Request) {
@@ -263,6 +311,8 @@ export async function POST(request: Request) {
       );
     }
 
+    try { scheduleReceipt(request, resendResponse); }
+    catch { /* Measurement cannot change a successful inquiry. */ }
     return NextResponse.json({
       accepted: true,
       message: "Your project request has been sent. We’ll be in touch.",

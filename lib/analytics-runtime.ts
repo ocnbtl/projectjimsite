@@ -1,3 +1,5 @@
+import { safeCampaignProperties } from "./analytics-privacy";
+
 const excludedKey = "mcc_analytics_excluded";
 let sessionExcluded = false;
 
@@ -29,7 +31,15 @@ export function isAnalyticsBrowserExcluded() {
   catch { return sessionExcluded; }
 }
 
-export function isAnalyticsRuntimeAllowed() {
+// Only two exact categorical labels qualify. Reject duplicate or unknown keys,
+// ad identifiers, fragments, extra separators, and even encoded lookalikes.
+function approvedCampaign(search: string) {
+  if (!/^\?(?:utm_source=[a-zA-Z_.]+&utm_medium=[a-zA-Z_]+|utm_medium=[a-zA-Z_]+&utm_source=[a-zA-Z_.]+)$/.test(search)) return false;
+  const tags = safeCampaignProperties(search);
+  return !!tags.utm_source && !!tags.utm_medium;
+}
+
+export function isAnalyticsRuntimeAllowed(includeCampaign = false) {
   if (typeof window === "undefined") return false;
   if (hasBrowserPrivacySignal()) return false;
   if (isAnalyticsBrowserExcluded()) return false;
@@ -37,6 +47,7 @@ export function isAnalyticsRuntimeAllowed() {
     && window.location.protocol === "https:"
     && ["masonrycolorcorrections.com", "www.masonrycolorcorrections.com"].includes(window.location.hostname)
     && ["/", "/services", "/masonry-staining", "/gallery", "/about"].includes(window.location.pathname)
-    && !window.location.search && !window.location.hash
+    && !window.location.href.includes("#")
+    && (!window.location.href.includes("?") || (includeCampaign && approvedCampaign(window.location.search)))
     && !window.navigator.webdriver;
 }

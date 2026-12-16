@@ -10,9 +10,10 @@ function isPostHog(value: string | URL) {
 }
 function maySend(url: string | URL, body?: unknown) {
   if (!isPostHog(url)) return true;
-  if (!isAnalyticsRuntimeAllowed()) return false;
+  if (!isAnalyticsRuntimeAllowed(true)) return false;
+  const clean = isAnalyticsRuntimeAllowed();
   const choices = getPrivacyPreferences();
-  if (!Object.values(choices).some(Boolean)) return false;
+  if (!choices.analytics && (!clean || !Object.values(choices).some(Boolean))) return false;
   // Only named configuration/asset GETs are bodyless. Event endpoints fail
   // closed if their payload cannot be inspected.
   if (body == null) return /\/(?:array|static)\//.test(new URL(url, window.location.origin).pathname);
@@ -23,7 +24,7 @@ function maySend(url: string | URL, body?: unknown) {
     const parsed = JSON.parse(data);
     const events = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.batch) ? parsed.batch : [parsed];
     return events.length > 0 && events.every((event: { event?: unknown } | null) => typeof event?.event === "string"
-      && (event.event === "$snapshot" ? choices.replay : ["$heatmaps", "$$heatmap"].includes(event.event) ? choices.heatmaps : choices.analytics));
+      && (event.event === "$snapshot" ? clean && choices.replay : ["$heatmaps", "$$heatmap"].includes(event.event) ? clean && choices.heatmaps : choices.analytics));
   } catch { return false; }
 }
 

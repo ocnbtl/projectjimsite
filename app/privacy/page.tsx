@@ -36,11 +36,28 @@ export default function PrivacyPage() {
         </p>
         <h2>Optional analytics</h2>
         <p>
-          MCC uses PostHog for selected public-page interactions, heatmaps, and masked page recordings.
-          Only approved public text and layout are readable in recordings. Other text is masked before
-          transmission. Contact forms, uploads, privacy controls, private pages, and visits with URL
-          queries or fragments are excluded. We do not collect console logs or network request data.
-          Your choice and an anonymous site identifier may be stored in your browser. See PostHog’s{" "}
+          MCC uses PostHog to understand how visitors find our public pages and which links they use.
+          Reports can include a referring site, an approved campaign source and medium, device type,
+          and an approximate country, state or region, and city based on the network connection.
+          These locations can be inaccurate. We do not request GPS coordinates or use the project
+          address you enter to locate your visit.
+        </p>
+        <p>
+          With website analytics enabled, this tab can store a random code for up to 30 minutes.
+          If our email provider accepts a request, our server can count that acceptance and use the
+          code to connect it to a public visit. We count requests even if there is no matching visit
+          when measurement is allowed. The code is not included in the email. An acceptance does
+          not confirm delivery to an inbox or a booked job.
+        </p>
+        <p>
+          We keep form entries, contact details, and uploaded photos out of analytics. The Contact
+          page has no browser analytics, heatmaps, or replay. On selected public pages, PostHog can
+          record heatmaps and masked sessions under their separate settings. Only approved public
+          text and layout are readable. Pages with query parameters or fragments are excluded from
+          recordings and heatmaps. For public pages with only an approved source and medium, PostHog
+          can measure activity using those labels and the clean page address. Other queries and
+          fragments are excluded. We do not collect console logs or network request data.
+          Your choices and an anonymous site identifier may be stored in your browser. See PostHog’s{" "}
           <a href="https://posthog.com/privacy" rel="noreferrer" target="_blank">
             privacy practices
           </a>
@@ -57,7 +74,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Changes apply immediately in this browser, including its other open tabs. They stop future
-          collection; information already sent is not erased by changing a browser preference.
+          collection. Changing a browser preference does not erase information already sent.
         </p>
         <p>
           When website analytics is enabled, Google Analytics measures public-page visits, scroll

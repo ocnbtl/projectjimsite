@@ -24,7 +24,10 @@ export async function GET(request: Request) {
     heatmaps: defaultOn,
     replay: defaultOn && (country !== "US" || (knownUsState && !replayConsentStates.has(region!))),
   };
-  return Response.json({ version: 2, defaults, privacySignal, policy: "public-geography-v3", jurisdiction: knownCountry ? country === "US" ? knownUsState ? `US-${region}` : "US-unknown" : country : "unknown" }, {
+  // A readiness flag lets us verify the production gate without submitting an estimate.
+  const receiptReady = process.env.VERCEL_ENV === "production" && process.env.NODE_ENV === "production"
+    && request.headers.get("host") === "masonrycolorcorrections.com" && !!process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  return Response.json({ version: 2, defaults, privacySignal, receiptReady, policy: "public-geography-v3", jurisdiction: knownCountry ? country === "US" ? knownUsState ? `US-${region}` : "US-unknown" : country : "unknown" }, {
     headers: { "Cache-Control": "private, no-store", "Vary": "x-vercel-ip-country, x-vercel-ip-country-region, Sec-GPC, DNT", "X-Robots-Tag": "noindex, nofollow" },
   });
 }

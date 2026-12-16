@@ -67,7 +67,7 @@ export function AnalyticsProvider() {
     let frame = 0;
     function measureScroll() {
       frame = 0;
-      if (getAnalyticsConsentStatus() !== "granted" || !isAnalyticsRuntimeAllowed()) return;
+      if (getAnalyticsConsentStatus() !== "granted" || !isAnalyticsRuntimeAllowed(true)) return;
       const height = document.documentElement.scrollHeight;
       if (height <= window.innerHeight) return;
       const percent = ((window.scrollY + window.innerHeight) / height) * 100;

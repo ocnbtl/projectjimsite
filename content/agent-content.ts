@@ -163,16 +163,16 @@ Vercel processes website requests for delivery, security, and operations. Aggreg
 
 ## Optional analytics
 
-With permission, PostHog collects limited website usage and performance information, including recordings of page activity. Form inputs are masked. Estimate details, contact information, and uploaded photos are excluded. A choice and anonymous site identifier may be stored in the browser.
+With website analytics enabled, PostHog measures selected public pages, clicks, referring sites, approved source and medium labels, device type, and approximate country, state or region, and city based on the network connection. Locations may be inaccurate. We do not request GPS coordinates or use the address entered on the form for measurement.
 
-With permission, Cloudflare Web Analytics measures page views, visits, referring websites, country-level location, device and browser types, and page performance. It does not use analytics cookies or record form entries.
+We can count requests accepted by our email provider and match them to public visits using a random code stored in this tab for up to 30 minutes. The code stays out of the email. A request can be counted without a matching visit. Acceptance does not confirm inbox delivery or a booked job. Contact has no browser analytics, heatmaps, or replay. Form entries, contact details, and photos stay out of analytics.
 
-With permission, Google Analytics measures public page visits, scroll engagement, estimate-form starts, confirmed estimate requests, and phone/email link clicks. Its browser cookie lasts up to 90 days. Form entries, customer contact details, photos, and full URL query strings are not sent. Advertising personalization and Google signals are disabled. Link clicks are not confirmed conversations or jobs. See [Google's privacy policy](https://policies.google.com/privacy).
+PostHog heatmaps and masked recordings are separate choices for selected public pages. Both exclude queries and fragments. PostHog can measure public activity with only approved source and medium labels and the clean address. Other queries and fragments are excluded. With permission, Google Analytics measures public visits, scroll engagement, and selected phone and email clicks. Its cookie lasts up to 90 days. Advertising personalization and Google signals are disabled.
 
-Visitors can accept or decline analytics and change their choice on the [Privacy page](${url("/privacy")}).
+Optional collection starts on in eligible locations. We require prior choices in certain countries and for recordings in certain US states. Unknown countries require prior choices. GPC, Do Not Track, and staff exclusions take precedence. Preferences and an anonymous identifier may be stored in your browser. Review or change the separate choices and international processing information on the [Privacy page](${url("/privacy")}).
 
 - [PostHog privacy practices](https://posthog.com/privacy)
-- [Cloudflare privacy practices](https://www.cloudflare.com/privacypolicy/)
+- [Google privacy practices](https://policies.google.com/privacy)
 
 ## Questions
 
