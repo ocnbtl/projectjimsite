@@ -8,6 +8,7 @@ import { hasBrowserPrivacySignal, isAnalyticsRuntimeAllowed } from "./analytics-
 import { captureGoogleEvent, captureGooglePageview, initializeGoogleAnalytics, stopGoogleAnalytics } from "./google-analytics";
 
 import { publicVisitMatch, syncVisitMatch } from "./inquiry-match";
+import { startPublicSignals, stopPublicSignals } from "./public-signals";
 
 let initialized = false;
 let posthog: PostHog | null = null;
@@ -40,6 +41,7 @@ export function initializeAnalytics() {
   if (!choices.analytics && (!clean || !Object.values(choices).some(Boolean))) return null;
   installAnalyticsTransportGuard();
   installAnalyticsNavigationGuard(() => {
+    stopPublicSignals();
     if (!initialized || !posthog) return;
     posthog.stopSessionRecording();
     posthog.set_config({ capture_heatmaps: false, disable_session_recording: true });
@@ -102,6 +104,7 @@ export function initializeAnalytics() {
     person_profiles: "identified_only",
     sanitize_properties: (properties) => sanitizeAnalyticsProperties(properties),
     before_send: (event) => {
+      if (["$exception", "$rageclick"].includes(event.event) && event.properties.mcc_signals_version !== 1) return null;
       const visual = ["$snapshot", "$heatmaps", "$$heatmap"].includes(event.event);
       if (!isAnalyticsRuntimeAllowed(!visual)) return null;
       const permission = getPrivacyPreferences();
@@ -151,7 +154,10 @@ export function syncAnalyticsPreferences() {
   const allowed = isAnalyticsRuntimeAllowed();
   const measured = choices.analytics && isAnalyticsRuntimeAllowed(true);
   if (!choices.analytics || !allowed) stopGoogleAnalytics();
-  if (!measured) lastPage = "";
+  if (!measured) {
+    stopPublicSignals();
+    lastPage = "";
+  }
   if (initialized && posthog) {
     if (!choices.replay || !allowed) posthog.stopSessionRecording();
     posthog.set_config({ capture_heatmaps: allowed && choices.heatmaps, disable_session_recording: !allowed || !choices.replay });
@@ -194,13 +200,17 @@ export function captureAnalyticsPageview(pathname: string) {
   try {
     const analytics = initializeAnalytics();
     const page = pathname + window.location.search;
-    if (analytics && pathname === window.location.pathname && lastPage !== page) {
-      analytics.capture("$pageview", {
-        $current_url: cleanAnalyticsUrl(window.location.href),
-        ...safeCampaignProperties(window.location.search),
-        ...publicVisitMatch(),
-      });
-      lastPage = page;
+    if (analytics && pathname === window.location.pathname) {
+      const signals = startPublicSignals(analytics);
+      if (lastPage !== page) {
+        analytics.capture("$pageview", {
+          $current_url: cleanAnalyticsUrl(window.location.href),
+          ...safeCampaignProperties(window.location.search),
+          ...publicVisitMatch(),
+          ...signals,
+        });
+        lastPage = page;
+      }
     }
   } catch { /* Measurement must not break navigation. */ }
   if (!isAnalyticsRuntimeAllowed()) return;
@@ -223,5 +233,4 @@ export function captureAnalyticsEvent(
   return true;
 }
 
-// Console and exception payloads are excluded from this public-site rollout.
-export function captureAnalyticsException(error: unknown) { void error; /* Intentionally not transmitted. */ }
+export { captureAnalyticsException } from "./public-signals";

@@ -43,6 +43,13 @@ export default function PrivacyPage() {
           address you enter to locate your visit.
         </p>
         <p>
+          With website analytics enabled, we use a browser identifier to count repeat visits.
+          We also count certain software errors by type and repeated clicks on the same public
+          control to find pages that may be hard to use. These reports can be linked to the
+          visit and, if enabled separately, its masked recording. We exclude original error messages,
+          stack traces, and button text from these reports.
+        </p>
+        <p>
           With website analytics enabled, this tab can store a random code for up to 30 minutes.
           If our email provider accepts a request, our server can count that acceptance and use the
           code to connect it to a public visit. We count requests even if there is no matching visit

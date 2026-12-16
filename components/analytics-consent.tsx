@@ -50,7 +50,7 @@ export function AnalyticsConsentSettings() {
     <h2 id="privacy-choices-title">Your Privacy Choices</h2>
     <p>Choose how we measure public visits and count accepted requests. Changes apply immediately to this browser and its other open tabs.</p>
     {signal && <p role="status">Your browser’s GPC or Do Not Track signal keeps optional collection off.</p>}
-    {([ ["analytics", "Website analytics", "Public visits, approximate location, device type, link clicks, and accepted request counts."], ["heatmaps", "Heatmaps", "Where visitors click and scroll on public pages."], ["replay", "Masked page recordings", "A replay of public-page browsing with private content masked."] ] as const).map(([category, label, description]) => <div className={styles.preference} key={category}>
+    {([ ["analytics", "Website analytics", "Public and repeat visits, approximate location, devices, clicks, error types, and accepted request counts."], ["heatmaps", "Heatmaps", "Where visitors click and scroll on public pages."], ["replay", "Masked page recordings", "A replay of public-page browsing with private content masked."] ] as const).map(([category, label, description]) => <div className={styles.preference} key={category}>
       <div><h3>{label}</h3><p>{description}</p></div>
       <button type="button" role="switch" aria-checked={choices?.[category] ?? false} aria-label={label} disabled={!ready || !storageReady || signal} onClick={() => setPrivacyPreference(category, !choices?.[category])}>{choices?.[category] ? "On" : "Off"}</button>
     </div>)}

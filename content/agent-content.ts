@@ -165,6 +165,8 @@ Vercel processes website requests for delivery, security, and operations. Aggreg
 
 With website analytics enabled, PostHog measures selected public pages, clicks, referring sites, approved source and medium labels, device type, and approximate country, state or region, and city based on the network connection. Locations may be inaccurate. We do not request GPS coordinates or use the address entered on the form for measurement.
 
+With website analytics enabled, we use a browser identifier to count repeat visits. We also count certain software errors by type and repeated clicks on the same public control to find pages that may be hard to use. These reports can be linked to the visit and, if enabled separately, its masked recording. We exclude original error messages, stack traces, and button text from these reports.
+
 We can count requests accepted by our email provider and match them to public visits using a random code stored in this tab for up to 30 minutes. The code stays out of the email. A request can be counted without a matching visit. Acceptance does not confirm inbox delivery or a booked job. Contact has no browser analytics, heatmaps, or replay. Form entries, contact details, and photos stay out of analytics.
 
 PostHog heatmaps and masked recordings are separate choices for selected public pages. Both exclude queries and fragments. PostHog can measure public activity with only approved source and medium labels and the clean address. Other queries and fragments are excluded. With permission, Google Analytics measures public visits, scroll engagement, and selected phone and email clicks. Its cookie lasts up to 90 days. Advertising personalization and Google signals are disabled.
