@@ -36,14 +36,12 @@ export default function PrivacyPage() {
         </p>
         <h2>Optional analytics</h2>
         <p>
-          MCC uses PostHog to understand how visitors find our public pages and which links they use.
-          Reports can include a referring site, an approved campaign source and medium, device type,
-          and an approximate country, state or region, and city based on the network connection.
-          These locations can be inaccurate. We do not request GPS coordinates or use the project
-          address you enter to locate your visit.
+          With website analytics on, MCC uses PostHog to see how visitors find our public pages and
+          which links they use. Reports can include a referring site, an approved campaign source
+          and medium, and device type.
         </p>
         <p>
-          With website analytics enabled, we use a browser identifier to count repeat visits.
+          We use a browser identifier to count repeat visits.
           We also count certain software errors by type and repeated clicks on the same public
           control to find pages that may be hard to use. These reports can be linked to the
           visit and, if enabled separately, its masked recording. We exclude original error messages,
@@ -71,12 +69,12 @@ export default function PrivacyPage() {
           .
         </p>
         <p>
-          Optional collection starts on for eligible public browsing. In locations covered by
-          our prior-choice policy, it stays off until you enable it. Recordings also require an
-          opt-in in states covered by our stricter recording policy, or when a US state is unknown.
+          Website analytics, heatmaps, and masked recordings start on for eligible public browsing.
+          In locations covered by our prior-choice policy, each stays off until you enable it.
+          You can turn off location estimates separately.
+          Recordings also require an opt-in in states covered by our stricter recording policy, or when a US state is unknown.
           If your country is unknown, all optional collection stays off until you choose to enable it.
-          You can turn each
-          category on or off below. A previous decline,
+          You can change each setting below. A previous decline,
           Global Privacy Control, Do Not Track, and staff testing exclusions take precedence over defaults.
         </p>
         <p>
@@ -92,6 +90,43 @@ export default function PrivacyPage() {
           signals are disabled. A phone or email click does not mean a conversation or job took place.
           See Google’s <a href="https://policies.google.com/privacy" rel="noreferrer" target="_blank">privacy policy</a>.
         </p>
+        <h2 id="location-estimates" tabIndex={-1}>How we estimate your location</h2>
+        <p>
+          Location estimates help us see which areas we reach. They follow website analytics by
+          default where allowed. If we need your permission first or can’t determine your country or
+          US state, location estimates stay off until you turn them on separately. Website analytics
+          must also be on.
+        </p>
+        <p>
+          PostHog uses your IP address to estimate your country, state or region, city, and
+          approximate coordinates. It discards the IP address before saving the pageview. These
+          estimates can be wrong. We don’t use GPS.
+        </p>
+        <p>
+          Vercel may also provide a country, region, and city estimate for the same pageview. We store
+          it separately with that view and use it in reports only when PostHog’s estimate is missing
+          or incomplete. We don’t include your IP address or Vercel coordinates in the pageview data.
+          We count the view only once.
+        </p>
+        <p>
+          This setting applies only to future views of eligible public pages without query strings or
+          fragments. We don’t add location estimates to recordings, heatmaps, clicks, forms, or other
+          events.
+        </p>
+        <p>
+          Analytics identifiers can connect an estimated area to a visit. If we match an accepted
+          request to that visit, we can see the visit’s estimated area. Your form answers, contact
+          details, and photos stay out of analytics.
+        </p>
+        <p>
+          Turn off location estimates to stop using both sources for future pageviews. Turning off
+          website analytics also turns off location estimates. They stay off until you turn them back
+          on.
+        </p>
+        <p>
+          Separately, we use Vercel’s country and US state estimates to decide which privacy settings
+          apply, even when location estimates for analytics are off.
+        </p>
         <h2>Where optional information is processed</h2>
         <p>
           Google Analytics and PostHog may process the selected public-page usage information outside
@@ -101,8 +136,8 @@ export default function PrivacyPage() {
           each provider and exercise your rights; you can also contact MCC using the address below.
         </p>
         <p>
-          Turning a category on is a separate choice to send that category’s information to its providers,
-          including for processing abroad. You can use this website without enabling any category and
+          When you turn on a category, you allow its providers to process that information abroad.
+          You can use this website without enabling any category and
           withdraw each choice below. For Brazil, MCC uses your consent for these optional tools.
         </p>
         <AnalyticsConsentSettings />

@@ -62,3 +62,20 @@
 .preference button { flex-shrink: 0; min-width: 68px; min-height: 46px; border-radius: 24px; border: 2px solid var(--soot); background: var(--sample); color: var(--soot); font: inherit; font-weight: 700; cursor: pointer; }
 .preference button[aria-checked=true] { background: var(--clay); color: white; border-color: var(--clay); }
 .preference button:focus-visible { outline: 3px solid var(--clay); outline-offset: 4px; }
+
+.panel > h2:first-child { margin-top: 0; }
+.panel > h2 + p { margin-bottom: 18px; }
+.preference h3 { color: var(--soot); }
+.preference a { display: inline-block; color: var(--clay-dark); text-decoration: underline; text-underline-offset: .18em; }
+.preference .hint { margin-top: 6px; font-weight: 700; font-size: .9rem; }
+.preference button:disabled { border-color: var(--joint-strong); color: var(--smoke); background: var(--limestone); cursor: not-allowed; }
+.panel .status { margin: 0; font-size: .9rem; }
+
+@media (max-width: 600px) {
+  .preference { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding-block: 16px; }
+  .preference > div { display: contents; }
+  .preference h3 { margin: 0; overflow-wrap: anywhere; }
+  .preference button { grid-column: 2; grid-row: 1; }
+  .preference p { grid-column: 1 / -1; line-height: 1.55; }
+  .preference .hint { margin: 0; }
+}

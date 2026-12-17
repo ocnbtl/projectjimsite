@@ -163,7 +163,7 @@ Vercel processes website requests for delivery, security, and operations. Aggreg
 
 ## Optional analytics
 
-With website analytics enabled, PostHog measures selected public pages, clicks, referring sites, approved source and medium labels, device type, and approximate country, state or region, and city based on the network connection. Locations may be inaccurate. We do not request GPS coordinates or use the address entered on the form for measurement.
+With website analytics enabled, PostHog measures selected public pages, clicks, referring sites, approved source and medium labels, and device type.
 
 With website analytics enabled, we use a browser identifier to count repeat visits. We also count certain software errors by type and repeated clicks on the same public control to find pages that may be hard to use. These reports can be linked to the visit and, if enabled separately, its masked recording. We exclude original error messages, stack traces, and button text from these reports.
 
@@ -171,7 +171,25 @@ We can count requests accepted by our email provider and match them to public vi
 
 PostHog heatmaps and masked recordings are separate choices for selected public pages. Both exclude queries and fragments. PostHog can measure public activity with only approved source and medium labels and the clean address. Other queries and fragments are excluded. With permission, Google Analytics measures public visits, scroll engagement, and selected phone and email clicks. Its cookie lasts up to 90 days. Advertising personalization and Google signals are disabled.
 
-Optional collection starts on in eligible locations. We require prior choices in certain countries and for recordings in certain US states. Unknown countries require prior choices. GPC, Do Not Track, and staff exclusions take precedence. Preferences and an anonymous identifier may be stored in your browser. Review or change the separate choices and international processing information on the [Privacy page](${url("/privacy")}).
+Website analytics, heatmaps, and masked recordings start on in eligible locations. You can turn off location estimates separately. We require prior choices in certain countries and for recordings in certain US states. Unknown countries require prior choices. Previous declines, GPC, Do Not Track, and staff exclusions take precedence over defaults. Preferences and an anonymous identifier may be stored in your browser. Review or change the separate choices and international processing information on the [Privacy page](${url("/privacy")}).
+
+## How we estimate your location
+
+Location estimates help us see which areas we reach. They follow website analytics by default where allowed. If we need your permission first or can’t determine your country or US state, location estimates stay off until you turn them on separately. Website analytics must also be on.
+
+PostHog uses your IP address to estimate your country, state or region, city, and approximate coordinates. It discards the IP address before saving the pageview. These estimates can be wrong. We don’t use GPS.
+
+Vercel may also provide a country, region, and city estimate for the same pageview. We store it separately with that view and use it in reports only when PostHog’s estimate is missing or incomplete. We don’t include your IP address or Vercel coordinates in the pageview data. We count the view only once.
+
+This setting applies only to future views of eligible public pages without query strings or fragments. We don’t add location estimates to recordings, heatmaps, clicks, forms, or other events.
+
+Analytics identifiers can connect an estimated area to a visit. If we match an accepted request to that visit, we can see the visit’s estimated area. Your form answers, contact details, and photos stay out of analytics.
+
+Turn off location estimates to stop using both sources for future pageviews. Turning off website analytics also turns off location estimates. They stay off until you turn them back on.
+
+Separately, we use Vercel’s country and US state estimates to decide which privacy settings apply, even when location estimates for analytics are off.
+
+[Your Privacy Choices](${url("/privacy")}#privacy-choices)
 
 - [PostHog privacy practices](https://posthog.com/privacy)
 - [Google privacy practices](https://policies.google.com/privacy)

@@ -9,6 +9,7 @@ import { captureGoogleEvent, captureGooglePageview, initializeGoogleAnalytics, s
 
 import { publicVisitMatch, syncVisitMatch } from "./inquiry-match";
 import { startPublicSignals, stopPublicSignals } from "./public-signals";
+import { cancelAreaRequests, duringPublicPageview, observeAreaPermission } from "./posthog-area";
 
 let initialized = false;
 let posthog: PostHog | null = null;
@@ -41,6 +42,7 @@ export function initializeAnalytics() {
   if (!choices.analytics && (!clean || !Object.values(choices).some(Boolean))) return null;
   installAnalyticsTransportGuard();
   installAnalyticsNavigationGuard(() => {
+    cancelAreaRequests();
     stopPublicSignals();
     if (!initialized || !posthog) return;
     posthog.stopSessionRecording();
@@ -111,6 +113,8 @@ export function initializeAnalytics() {
       if (event.event === "$snapshot" ? !permission.replay
         : ["$heatmaps", "$$heatmap"].includes(event.event) ? !permission.heatmaps : !permission.analytics) return null;
       event.properties = sanitizeAnalyticsProperties(event.properties);
+      delete event.properties.mcc_area_request_version;
+      event.properties.$geoip_disable = true;
       return event;
     },
     session_recording: {
@@ -197,18 +201,19 @@ export function openAnalyticsPreferences() {
 export function captureAnalyticsPageview(pathname: string) {
   syncAnalyticsPreferences();
   if (!getPrivacyPreferences().analytics || !isAnalyticsRuntimeAllowed(true)) return;
+  if (pathname === window.location.pathname) observeAreaPermission();
   try {
     const analytics = initializeAnalytics();
     const page = pathname + window.location.search;
     if (analytics && pathname === window.location.pathname) {
       const signals = startPublicSignals(analytics);
       if (lastPage !== page) {
-        analytics.capture("$pageview", {
+        duringPublicPageview(() => analytics.capture("$pageview", {
           $current_url: cleanAnalyticsUrl(window.location.href),
           ...safeCampaignProperties(window.location.search),
           ...publicVisitMatch(),
           ...signals,
-        });
+        }, { send_instantly: true, transport: "fetch" }));
         lastPage = page;
       }
     }

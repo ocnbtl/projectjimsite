@@ -1,5 +1,6 @@
 import { getPrivacyPreferences } from "./analytics-preferences";
 import { isAnalyticsRuntimeAllowed } from "./analytics-runtime";
+import { installAreaGuard, sendAreaCopy } from "./posthog-area";
 
 let installed = false;
 function isPostHog(value: string | URL) {
@@ -23,7 +24,8 @@ function maySend(url: string | URL, body?: unknown) {
     if (!/^[\[{]/.test(data)) data = atob(new URLSearchParams(data).get("data") ?? "");
     const parsed = JSON.parse(data);
     const events = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.batch) ? parsed.batch : [parsed];
-    return events.length > 0 && events.every((event: { event?: unknown } | null) => typeof event?.event === "string"
+    return events.length > 0 && events.every((event: { event?: unknown; properties?: Record<string, unknown> } | null) => typeof event?.event === "string"
+      && event.properties?.$geoip_disable === true && !("mcc_area_request_version" in event.properties)
       && (event.event === "$snapshot" ? clean && choices.replay : ["$heatmaps", "$$heatmap"].includes(event.event) ? clean && choices.heatmaps : choices.analytics));
   } catch { return false; }
 }
@@ -31,6 +33,7 @@ function maySend(url: string | URL, body?: unknown) {
 export function installAnalyticsTransportGuard() {
   if (installed) return;
   installed = true;
+  installAreaGuard();
   const originalFetch = window.fetch;
   window.fetch = function(input, init) {
     const url = input instanceof Request ? input.url : input;
@@ -39,6 +42,10 @@ export function installAnalyticsTransportGuard() {
         ? originalFetch.call(this, input, init) : new Response(null, { status: 204 }));
     }
     if (!maySend(url, init?.body)) return Promise.resolve(new Response(null, { status: 204 }));
+    if (!(input instanceof Request) && isPostHog(url)) {
+      const copy = sendAreaCopy(url, init, options => originalFetch.call(this, input, options));
+      if (copy) return copy;
+    }
     return originalFetch.call(this, input, init);
   };
   const originalBeacon = navigator.sendBeacon;
